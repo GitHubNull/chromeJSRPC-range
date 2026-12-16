@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}iframe 子页 · chromeJSRPC 测试靶场{% endblock %}
+{% block content %}
+<h2>iframe 子页</h2>
+<p class="card">
+  本页仅作为 <code>/frame</code> 的 iframe 子 frame：<code>RangeFrame.where()</code> → <code id="child-where">…</code>，
+  <code>RangeFrame.childOnly()</code> → <code id="child-only">…</code>。
+</p>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/frame-child.js') }}"></script>
+<script src="{{ url_for('static', filename='js/frame-child-ui.js') }}"></script>
+{% endblock %}

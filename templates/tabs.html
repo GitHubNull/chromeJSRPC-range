@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}标签页识别页 · chromeJSRPC 测试靶场{% endblock %}
+{% block content %}
+<h2>标签页识别页</h2>
+<p>
+  用查询参数 <code>slot</code> 标识标签页：<code>RangeTabs.identify()</code> 返回 <code>tab:&lt;slot&gt;</code>。
+  在不同 URL（<code>/tabs-active</code> 与 <code>/tabs-order</code>）各开多个标签页，可验证扩展的目标标签页选择规则
+  （活动标签页优先、其次 <code>lastAccessed</code> 最近）以及调用级 <code>tab_id</code> 覆盖。
+</p>
+<div class="card">
+  <p>当前页面：<code id="tab-location">…</code></p>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tabs.js') }}"></script>
+{% endblock %}

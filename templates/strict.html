@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}严格 CSP 页 · chromeJSRPC 测试靶场{% endblock %}
+{% block content %}
+<h2>严格 CSP 页</h2>
+<p>
+  本页响应头包含 <code>Content-Security-Policy</code>（<code>script-src 'self'</code>，无 <code>unsafe-eval</code>），
+  页面只加载同源外部脚本与样式。预期：<code>StrictCrypto.tag(data)</code>（path 模式）可用；
+  expression 模式因页面内 <code>new Function</code> 被 CSP 拒绝而返回 <code>INVALID_CODE</code>。
+</p>
+<div class="card">
+  <p>本页脚本已记录 <code>StrictCrypto.evalBlocked</code>：<code id="eval-blocked">…</code></p>
+  <div class="actions">
+    <button type="button" id="strict-tag-button">StrictCrypto.tag("csp-ok")</button>
+  </div>
+  <pre id="strict-result" class="result-box"></pre>
+</div>
+
+<section class="card">
+  <h3>本页函数</h3>
+  <ul>
+    <li><code>StrictCrypto.tag(data)</code> — 返回 <code>"strict:" + encode(data, "tag")</code></li>
+  </ul>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/range-crypto.js') }}"></script>
+<script src="{{ url_for('static', filename='js/strict.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,8 @@
+[project]
+name = "chrome-jsrpc-range"
+version = "0.1.0"
+description = "Test target range (Flask backend + interactive pages) for the chromeJSRPC Chrome extension"
+requires-python = ">=3.10"
+dependencies = [
+    "flask>=3.0,<4",
+]

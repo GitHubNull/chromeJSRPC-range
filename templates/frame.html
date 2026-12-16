@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}iframe 限制页 · chromeJSRPC 测试靶场{% endblock %}
+{% block content %}
+<h2>iframe 限制页</h2>
+<p>
+  chromeJSRPC 扩展只向目标页主 frame 注入执行器：顶层定义 <code>RangeFrame.where()</code>（返回 <code>top</code>），
+  下方 iframe 子页才定义 <code>RangeFrame.childOnly()</code>（返回 <code>child-only</code>）。
+  因此在顶层按 <code>RangeFrame.childOnly</code> 路径查找会得到 <code>FUNCTION_NOT_FOUND</code>。
+</p>
+<div class="card">
+  <p>顶层脚本已加载：<code>window.RangeFrame.where()</code> → <code id="frame-where">…</code></p>
+  <iframe src="/frame-child" title="iframe 子页" width="520" height="140"></iframe>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/frame.js') }}"></script>
+{% endblock %}

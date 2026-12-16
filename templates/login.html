@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}登录页 · chromeJSRPC 测试靶场{% endblock %}
+{% block content %}
+<h2>登录页</h2>
+<p>
+  业务页示例：表单提交时调用页面函数 <code>AppAuth.login(username, password)</code>，
+  先用 <code>AppCrypto.encrypt</code> 加密密码，再 POST 到 Flask 后端 <code>/api/login</code> 并设置会话 Cookie。
+  固定账户：<code>demo</code> / <code>range-pass</code>。
+</p>
+<form id="login-form" class="card">
+  <label>用户名 <input id="login-username" name="username" value="demo" autocomplete="off"></label>
+  <label>密码 <input id="login-password" name="password" type="password" value="range-pass" autocomplete="off"></label>
+  <div class="actions">
+    <button type="submit">登录（AppAuth.login）</button>
+    <button type="button" id="me-button">查询会话（AppAuth.me）</button>
+  </div>
+  <pre id="login-result" class="result-box"></pre>
+</form>
+
+<section class="card">
+  <h3>本页函数</h3>
+  <ul>
+    <li><code>AppCrypto.encrypt(data, key)</code> — 返回 <code>this.prefix + encode(data, key)</code>（<code>this.prefix = "enc:"</code>）</li>
+    <li><code>AppCrypto.encodeAsync(data)</code> — 等 5ms 后返回 <code>async:</code> + Base64(UTF-8)</li>
+    <li><code>AppCrypto.checkedDiv(x)</code> — x=0 抛 <code>Error("zero not allowed")</code>，否则 <code>100 / x</code></li>
+    <li><code>AppCrypto.rejectAsync()</code> — 返回被拒绝的 Promise（<code>Error("async-boom")</code>）</li>
+    <li><code>AppCrypto.delay(ms, value)</code> — 等待 ms 毫秒后返回 value（缺省 <code>"slept"</code>）</li>
+    <li><code>RangeValues.serialize(kind)</code> — kind: undefined / func / symbol / bigint / mixed / circular / unicode</li>
+    <li><code>AppAuth.login(username, password)</code> — 加密并 POST <code>/api/login</code>，返回 <code>{status, ...body}</code></li>
+    <li><code>AppAuth.me()</code> — GET <code>/api/me</code>，返回 <code>{status, ...body}</code></li>
+    <li><code>AppAuth.logout()</code> — POST <code>/api/logout</code></li>
+  </ul>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/range-crypto.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/login-ui.js') }}"></script>
+{% endblock %}

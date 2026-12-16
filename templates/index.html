@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}目录 · chromeJSRPC 测试靶场{% endblock %}
+{% block content %}
+<h2>目录</h2>
+<p>
+  chromeJSRPC 的测试目标靶场：Flask 后端（页面 + JSON API + 会话/记录）与前端页面的 JS 函数配合，
+  既覆盖 <code>path</code> / <code>expression</code> 两种调用模式，也覆盖与后端交互、严格 CSP、iframe、多标签页、超时与序列化边界。
+  后端状态：<code id="server-status">检查中…</code>
+</p>
+
+<section>
+  <h3>页面</h3>
+  <table>
+    <thead>
+      <tr><th>页面</th><th>地址</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>登录页</td><td><a href="/login">/login</a></td><td>登录表单调用 <code>AppAuth.login</code>（加密后 POST <code>/api/login</code>）；暴露 <code>AppCrypto</code> 基础函数与 <code>RangeValues.serialize</code></td></tr>
+      <tr><td>下单页</td><td><a href="/checkout">/checkout</a></td><td>下订单表单调用 <code>CheckoutCrypto.submitOrder</code>（签名后 POST <code>/api/orders</code>）</td></tr>
+      <tr><td>严格 CSP 页</td><td><a href="/strict">/strict</a></td><td>响应头 CSP 无 <code>unsafe-eval</code>：path 可用，expression 返回 <code>INVALID_CODE</code></td></tr>
+      <tr><td>iframe 限制页</td><td><a href="/frame">/frame</a></td><td>顶层 <code>RangeFrame.where()</code>；子页独有的 <code>RangeFrame.childOnly()</code> 在顶层不可见</td></tr>
+      <tr><td>标签页识别页（active）</td><td><a href="/tabs-active?slot=red">/tabs-active?slot=red</a></td><td><code>RangeTabs.identify()</code> 返回 <code>tab:&lt;slot&gt;</code>，用于验证活动标签页优先与 <code>tab_id</code> 覆盖</td></tr>
+      <tr><td>标签页识别页（顺序）</td><td><a href="/tabs-order?slot=green">/tabs-order?slot=green</a></td><td>同一脚本，另一 URL 前缀，用于验证非活动标签页按 <code>lastAccessed</code> 选择</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h3>暴露的页面函数（注册示例）</h3>
+  <table>
+    <thead>
+      <tr><th>建议注册名</th><th>方式</th><th>目标（路径 / 表达式）</th><th>URL 模式</th><th>预期 / 说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>rangeEncrypt</code></td><td>path</td><td><code>AppCrypto.encrypt</code></td><td><code>http://127.0.0.1/login*</code></td><td><code>enc:</code> + 确定性编码；依赖 <code>this.prefix</code></td></tr>
+      <tr><td><code>rangeEncryptAsync</code></td><td>expression</td><td><code>async (data) =&gt; window.AppCrypto.encodeAsync(data)</code></td><td><code>http://127.0.0.1/login*</code></td><td><code>async:</code> + Base64(UTF-8)；延迟 5ms 后返回</td></tr>
+      <tr><td><code>rangeCheckedDiv</code></td><td>path</td><td><code>AppCrypto.checkedDiv</code></td><td><code>http://127.0.0.1/login*</code></td><td>x=0 抛 <code>zero not allowed</code>（批量失败隔离）</td></tr>
+      <tr><td><code>rangeRejectAsync</code></td><td>path</td><td><code>AppCrypto.rejectAsync</code></td><td><code>http://127.0.0.1/login*</code></td><td>Promise reject → <code>PAGE_ERROR</code></td></tr>
+      <tr><td><code>rangeDelay</code></td><td>path</td><td><code>AppCrypto.delay</code></td><td><code>http://127.0.0.1/login*</code></td><td>延迟后返回 value；配小 <code>timeout_ms</code> 验证 <code>TIMEOUT</code></td></tr>
+      <tr><td><code>rangeSerialize</code></td><td>path</td><td><code>RangeValues.serialize</code></td><td><code>http://127.0.0.1/login*</code></td><td>undefined / BigInt / 循环引用等序列化边界</td></tr>
+      <tr><td><code>authLogin</code></td><td>path</td><td><code>AppAuth.login</code></td><td><code>http://127.0.0.1/login*</code></td><td>后端交互：加密密码 POST <code>/api/login</code>，成功设置会话</td></tr>
+      <tr><td><code>authMe</code></td><td>path</td><td><code>AppAuth.me</code></td><td><code>http://127.0.0.1/login*</code></td><td>后端交互：GET <code>/api/me</code> 返回当前会话用户</td></tr>
+      <tr><td><code>checkoutSubmit</code></td><td>path</td><td><code>CheckoutCrypto.submitOrder</code></td><td><code>http://127.0.0.1/checkout*</code></td><td>后端交互：签名订单 POST <code>/api/orders</code></td></tr>
+      <tr><td><code>strictTag</code></td><td>path</td><td><code>StrictCrypto.tag</code></td><td><code>http://127.0.0.1/strict</code></td><td>严格 CSP 下 path 可用</td></tr>
+      <tr><td><code>strictExpr</code></td><td>expression</td><td><code>(a, b) =&gt; a + b</code></td><td><code>http://127.0.0.1/strict</code></td><td>严格 CSP 下 expression 返回 <code>INVALID_CODE</code></td></tr>
+      <tr><td><code>frameWhere</code></td><td>path</td><td><code>RangeFrame.where</code></td><td><code>http://127.0.0.1/frame</code></td><td>返回 <code>top</code></td></tr>
+      <tr><td><code>frameChildOnly</code></td><td>path</td><td><code>RangeFrame.childOnly</code></td><td><code>http://127.0.0.1/frame</code></td><td>顶层无此函数 → <code>FUNCTION_NOT_FOUND</code></td></tr>
+      <tr><td><code>tabActive</code> / <code>tabOrder</code></td><td>path</td><td><code>RangeTabs.identify</code></td><td><code>http://127.0.0.1/tabs-active*</code> / <code>http://127.0.0.1/tabs-order*</code></td><td>返回 <code>tab:&lt;slot&gt;</code></td></tr>
+    </tbody>
+  </table>
+  <p>固定账户：<code>demo</code> / <code>range-pass</code>。URL 模式不写端口（Chrome match pattern 匹配时忽略端口）。</p>
+</section>
+
+<section>
+  <h3>后端接口</h3>
+  <table>
+    <thead>
+      <tr><th>接口</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>GET /api/health</code></td><td>服务状态</td></tr>
+      <tr><td><code>POST /api/login</code></td><td>请求体 <code>{username, cipher}</code>；服务端按同一算法解码并校验密码，成功写入 Flask session Cookie</td></tr>
+      <tr><td><code>POST /api/logout</code></td><td>清除 session</td></tr>
+      <tr><td><code>GET /api/me</code></td><td>返回当前 session 用户（无则 <code>null</code>）</td></tr>
+      <tr><td><code>POST /api/orders</code></td><td>请求体 <code>{orderId, amount, signature}</code>；校验 <code>sig:</code> 签名后记录订单</td></tr>
+      <tr><td><code>GET /api/orders</code></td><td>已通过校验的订单列表</td></tr>
+      <tr><td><code>GET /api/records</code></td><td>登录尝试与订单记录</td></tr>
+      <tr><td><code>POST /api/reset</code></td><td>清空记录与 session</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h3>确定性算法</h3>
+  <p>
+    <code>encode(data, key) = base64( XOR 0x5a( encodeURIComponent(String(data)) + "|" + encodeURIComponent(String(key)) ) )</code>，
+    明文为 ASCII 字符序列（与 Chrome <code>btoa</code> 一致）。示例：<code>AppCrypto.encrypt("hello", "k1")</code> → <code>enc:Mj82NjUmMWs=</code>。
+  </p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/index.js') }}"></script>
+{% endblock %}
