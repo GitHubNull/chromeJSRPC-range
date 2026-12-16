@@ -1,25 +1,50 @@
 {% extends "base.html" %}
 {% block title %}严格 CSP 页 · chromeJSRPC 测试靶场{% endblock %}
 {% block content %}
-<h2>严格 CSP 页</h2>
-<p>
-  本页响应头包含 <code>Content-Security-Policy</code>（<code>script-src 'self'</code>，无 <code>unsafe-eval</code>），
-  页面只加载同源外部脚本与样式。预期：<code>StrictCrypto.tag(data)</code>（path 模式）可用；
-  expression 模式因页面内 <code>new Function</code> 被 CSP 拒绝而返回 <code>INVALID_CODE</code>。
-</p>
-<div class="card">
-  <p>本页脚本已记录 <code>StrictCrypto.evalBlocked</code>：<code id="eval-blocked">…</code></p>
-  <div class="actions">
-    <button type="button" id="strict-tag-button">StrictCrypto.tag("csp-ok")</button>
-  </div>
-  <pre id="strict-result" class="result-box"></pre>
+<section class="page-head">
+  <span class="eyebrow">场景 03 · 严格 CSP</span>
+  <h2>严格 CSP 页：path 可用，expression 被拒</h2>
+  <p>
+    本页响应头包含 <code>Content-Security-Policy</code>（<code>script-src 'self'</code>，无 <code>unsafe-eval</code>），
+    页面只加载同源外部脚本与样式。预期：<code>StrictCrypto.tag(data)</code>（path 模式）可用；
+    expression 模式因页面内 <code>new Function</code> 被 CSP 拒绝而返回 <code>INVALID_CODE</code>。
+  </p>
+</section>
+
+<div class="form-grid">
+  <section class="card">
+    <h3 class="card-title"><span class="title-mark"></span>页面探针</h3>
+    <div class="kv-row">
+      <span class="kv-key">StrictCrypto.evalBlocked</span>
+      <code id="eval-blocked" class="kv-value">…</code>
+    </div>
+    <div class="kv-row">
+      <span class="kv-key">CSP 响应头</span>
+      <span class="chip csp">无 unsafe-eval</span>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="button" id="strict-tag-button">StrictCrypto.tag("csp-ok")</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3 class="card-title"><span class="title-mark"></span>执行结果</h3>
+    <pre id="strict-result" class="result-box"></pre>
+    <p class="hint">在扩展注册 <code>StrictCrypto.tag</code>（path）可成功；注册 expression 会得到 <code>INVALID_CODE</code>。</p>
+  </section>
 </div>
 
-<section class="card">
-  <h3>本页函数</h3>
-  <ul>
-    <li><code>StrictCrypto.tag(data)</code> — 返回 <code>"strict:" + encode(data, "tag")</code></li>
-  </ul>
+<section class="section">
+  <div class="section-head">
+    <h3>本页函数</h3>
+    <span class="count-pill">1 个</span>
+  </div>
+  <div class="fn-grid">
+    <div class="fn-card">
+      <div class="fn-name">StrictCrypto.tag(data) <span class="chip path">path</span> <span class="chip csp">严格 CSP</span></div>
+      <p class="fn-desc">返回 <code>"strict:" + encode(data, "tag")</code>；不依赖 eval。</p>
+    </div>
+  </div>
 </section>
 {% endblock %}
 {% block scripts %}

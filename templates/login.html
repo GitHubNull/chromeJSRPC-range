@@ -1,35 +1,85 @@
 {% extends "base.html" %}
 {% block title %}登录页 · chromeJSRPC 测试靶场{% endblock %}
 {% block content %}
-<h2>登录页</h2>
-<p>
-  业务页示例：表单提交时调用页面函数 <code>AppAuth.login(username, password)</code>，
-  先用 <code>AppCrypto.encrypt</code> 加密密码，再 POST 到 Flask 后端 <code>/api/login</code> 并设置会话 Cookie。
-  固定账户：<code>demo</code> / <code>range-pass</code>。
-</p>
-<form id="login-form" class="card">
-  <label>用户名 <input id="login-username" name="username" value="demo" autocomplete="off"></label>
-  <label>密码 <input id="login-password" name="password" type="password" value="range-pass" autocomplete="off"></label>
-  <div class="actions">
-    <button type="submit">登录（AppAuth.login）</button>
-    <button type="button" id="me-button">查询会话（AppAuth.me）</button>
-  </div>
-  <pre id="login-result" class="result-box"></pre>
-</form>
+<section class="page-head">
+  <span class="eyebrow">场景 01 · 登录页</span>
+  <h2>加密登录与后端会话</h2>
+  <p>
+    表单提交时调用 <code>AppAuth.login(username, password)</code>：先用 <code>AppCrypto.encrypt</code> 加密密码，
+    再 POST 到 Flask 后端 <code>/api/login</code> 并写入会话 Cookie；<code>AppAuth.me</code> 可继续读取当前会话。
+    固定账户：<code>demo</code> / <code>range-pass</code>。
+  </p>
+</section>
 
-<section class="card">
-  <h3>本页函数</h3>
-  <ul>
-    <li><code>AppCrypto.encrypt(data, key)</code> — 返回 <code>this.prefix + encode(data, key)</code>（<code>this.prefix = "enc:"</code>）</li>
-    <li><code>AppCrypto.encodeAsync(data)</code> — 等 5ms 后返回 <code>async:</code> + Base64(UTF-8)</li>
-    <li><code>AppCrypto.checkedDiv(x)</code> — x=0 抛 <code>Error("zero not allowed")</code>，否则 <code>100 / x</code></li>
-    <li><code>AppCrypto.rejectAsync()</code> — 返回被拒绝的 Promise（<code>Error("async-boom")</code>）</li>
-    <li><code>AppCrypto.delay(ms, value)</code> — 等待 ms 毫秒后返回 value（缺省 <code>"slept"</code>）</li>
-    <li><code>RangeValues.serialize(kind)</code> — kind: undefined / func / symbol / bigint / mixed / circular / unicode</li>
-    <li><code>AppAuth.login(username, password)</code> — 加密并 POST <code>/api/login</code>，返回 <code>{status, ...body}</code></li>
-    <li><code>AppAuth.me()</code> — GET <code>/api/me</code>，返回 <code>{status, ...body}</code></li>
-    <li><code>AppAuth.logout()</code> — POST <code>/api/logout</code></li>
-  </ul>
+<div class="form-grid">
+  <section class="card">
+    <h3 class="card-title"><span class="title-mark"></span>登录表单</h3>
+    <form id="login-form">
+      <label class="field">
+        <span>用户名</span>
+        <input id="login-username" name="username" value="demo" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input id="login-password" name="password" type="password" value="range-pass" autocomplete="off">
+      </label>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">登录（AppAuth.login）</button>
+        <button class="btn btn-ghost" type="button" id="me-button">查询会话（AppAuth.me）</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3 class="card-title"><span class="title-mark"></span>执行结果 <span class="chip neutral">JSON</span></h3>
+    <pre id="login-result" class="result-box"></pre>
+    <p class="hint">表单按钮与扩展远程调用执行的是同一批页面函数，结果都会回显在这里。</p>
+  </section>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h3>本页函数</h3>
+    <span class="count-pill">9 个</span>
+  </div>
+  <div class="fn-grid">
+    <div class="fn-card">
+      <div class="fn-name">AppCrypto.encrypt(data, key) <span class="chip path">path</span></div>
+      <p class="fn-desc">返回 <code>this.prefix + encode(data, key)</code>，<code>this.prefix = "enc:"</code>；验证 this 绑定。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">AppCrypto.encodeAsync(data) <span class="chip expr">expression</span></div>
+      <p class="fn-desc">等 5ms 后返回 <code>async:</code> + Base64(UTF-8)；验证 Promise 与表达式模式。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">AppCrypto.checkedDiv(x) <span class="chip path">path</span></div>
+      <p class="fn-desc">x=0 抛 <code>Error("zero not allowed")</code>，否则 <code>100 / x</code>；验证批量失败隔离。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">AppCrypto.rejectAsync() <span class="chip path">path</span></div>
+      <p class="fn-desc">返回被拒绝的 Promise（<code>Error("async-boom")</code>）→ <code>PAGE_ERROR</code>。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">AppCrypto.delay(ms, value) <span class="chip path">path</span></div>
+      <p class="fn-desc">等待 ms 毫秒后返回 value（缺省 <code>"slept"</code>）；配小 <code>timeout_ms</code> 验证超时。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">RangeValues.serialize(kind) <span class="chip path">path</span></div>
+      <p class="fn-desc">kind：undefined / func / symbol / bigint / mixed / circular / unicode。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">AppAuth.login(username, password) <span class="chip path">path</span></div>
+      <p class="fn-desc">加密并 POST <code>/api/login</code>，返回 <code>{status, ...body}</code>。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">AppAuth.me() <span class="chip path">path</span></div>
+      <p class="fn-desc">GET <code>/api/me</code>，返回 <code>{status, ...body}</code>，验证会话 Cookie。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">AppAuth.logout() <span class="chip path">path</span></div>
+      <p class="fn-desc">POST <code>/api/logout</code>，清除当前会话。</p>
+    </div>
+  </div>
 </section>
 {% endblock %}
 {% block scripts %}

@@ -1,31 +1,58 @@
 {% extends "base.html" %}
 {% block title %}下单页 · chromeJSRPC 测试靶场{% endblock %}
 {% block content %}
-<h2>下单页</h2>
-<p>
-  业务页示例：表单提交时调用 <code>CheckoutCrypto.submitOrder(orderId, amount)</code>，
-  在页面内计算 <code>sig:</code> 签名后 POST 到 <code>/api/orders</code>，由 Flask 后端校验签名并记录订单。
-</p>
-<form id="order-form" class="card">
-  <label>订单号 <input id="order-id" name="orderId" value="ord-manual-1" autocomplete="off"></label>
-  <label>金额（整数或字符串） <input id="order-amount" name="amount" value="3" autocomplete="off"></label>
-  <div class="actions">
-    <button type="submit">提交订单（CheckoutCrypto.submitOrder）</button>
-  </div>
-  <pre id="order-result" class="result-box"></pre>
-</form>
-
-<section class="card">
-  <h3>后端已记录的订单 <button type="button" id="orders-refresh">刷新</button></h3>
-  <pre id="orders-list" class="result-box"></pre>
+<section class="page-head">
+  <span class="eyebrow">场景 02 · 下单页</span>
+  <h2>签名下单与后端校验</h2>
+  <p>
+    表单提交时调用 <code>CheckoutCrypto.submitOrder(orderId, amount)</code>：
+    页面内计算 <code>sig:</code> 签名后 POST 到 <code>/api/orders</code>，由 Flask 后端校验签名并记录订单。
+  </p>
 </section>
 
-<section class="card">
-  <h3>本页函数</h3>
-  <ul>
-    <li><code>CheckoutCrypto.sign(orderId, amount)</code> — 返回 <code>"sig:" + encode(orderId + ":" + String(amount), "order")</code></li>
-    <li><code>CheckoutCrypto.submitOrder(orderId, amount)</code> — 计算签名并 POST <code>/api/orders</code>，返回 <code>{status, ...body}</code></li>
-  </ul>
+<div class="form-grid">
+  <section class="card">
+    <h3 class="card-title"><span class="title-mark"></span>订单表单</h3>
+    <form id="order-form">
+      <label class="field">
+        <span>订单号</span>
+        <input id="order-id" name="orderId" value="ord-manual-1" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>金额（整数或字符串）</span>
+        <input id="order-amount" name="amount" value="3" autocomplete="off">
+      </label>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">提交订单（CheckoutCrypto.submitOrder）</button>
+      </div>
+    </form>
+    <pre id="order-result" class="result-box"></pre>
+  </section>
+
+  <section class="card">
+    <h3 class="card-title">
+      <span class="title-mark"></span>后端已记录的订单
+      <button class="btn btn-ghost btn-sm" type="button" id="orders-refresh">刷新</button>
+    </h3>
+    <pre id="orders-list" class="result-box"></pre>
+  </section>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h3>本页函数</h3>
+    <span class="count-pill">2 个</span>
+  </div>
+  <div class="fn-grid">
+    <div class="fn-card">
+      <div class="fn-name">CheckoutCrypto.sign(orderId, amount) <span class="chip path">path</span></div>
+      <p class="fn-desc">返回 <code>"sig:" + encode(orderId + ":" + String(amount), "order")</code>。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">CheckoutCrypto.submitOrder(orderId, amount) <span class="chip path">path</span></div>
+      <p class="fn-desc">计算签名并 POST <code>/api/orders</code>，返回 <code>{status, ...body}</code>。</p>
+    </div>
+  </div>
 </section>
 {% endblock %}
 {% block scripts %}

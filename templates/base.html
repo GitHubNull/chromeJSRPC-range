@@ -8,21 +8,61 @@
   {% block head %}{% endblock %}
 </head>
 <body>
-  <header class="site-header">
-    <h1><a href="/">chromeJSRPC 测试靶场</a></h1>
-    <nav>
-      <a href="/">目录</a>
-      <a href="/login">登录页</a>
-      <a href="/checkout">下单页</a>
-      <a href="/strict">严格 CSP</a>
-      <a href="/frame">iframe</a>
-      <a href="/tabs-active?slot=red">标签页(active)</a>
-      <a href="/tabs-order?slot=green">标签页(order)</a>
-    </nav>
-  </header>
-  <main>
-    {% block content %}{% endblock %}
-  </main>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark">JS</span>
+        <span class="brand-text">
+          <b>chromeJSRPC</b>
+          <small>测试目标靶场</small>
+        </span>
+      </a>
+
+      <nav class="nav">
+        <div class="nav-group">
+          <div class="nav-label">概览</div>
+          <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">
+            <span class="nav-dot"></span>目录与函数
+          </a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">场景页面</div>
+          <a class="nav-link {% if request.path == '/login' %}active{% endif %}" href="/login">
+            <span class="nav-dot"></span>登录页
+            <span class="nav-tag">后端</span>
+          </a>
+          <a class="nav-link {% if request.path == '/checkout' %}active{% endif %}" href="/checkout">
+            <span class="nav-dot"></span>下单页
+            <span class="nav-tag">后端</span>
+          </a>
+          <a class="nav-link {% if request.path == '/strict' %}active{% endif %}" href="/strict">
+            <span class="nav-dot"></span>严格 CSP
+          </a>
+          <a class="nav-link {% if request.path == '/frame' %}active{% endif %}" href="/frame">
+            <span class="nav-dot"></span>iframe 限制
+          </a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">标签页识别</div>
+          <a class="nav-link {% if request.path == '/tabs-active' %}active{% endif %}" href="/tabs-active?slot=red">
+            <span class="nav-dot"></span>活动优先
+          </a>
+          <a class="nav-link {% if request.path == '/tabs-order' %}active{% endif %}" href="/tabs-order?slot=green">
+            <span class="nav-dot"></span>最近访问
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <b>chromeJSRPC-range</b><br>
+        Flask 后端 · 页面函数 · 确定性断言
+      </div>
+    </aside>
+
+    <main class="main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
   {% block scripts %}{% endblock %}
 </body>
 </html>

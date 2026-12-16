@@ -6,7 +6,7 @@
       return res.json();
     })
     .then(function (body) {
-      box.textContent = JSON.stringify(body);
+      box.textContent = body.status ? body.status + ' · ' + (body.service || 'range') : JSON.stringify(body);
     })
     .catch(function (err) {
       box.textContent = '后端不可用: ' + err;

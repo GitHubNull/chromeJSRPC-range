@@ -1,13 +1,27 @@
-{% extends "base.html" %}
-{% block title %}iframe 子页 · chromeJSRPC 测试靶场{% endblock %}
-{% block content %}
-<h2>iframe 子页</h2>
-<p class="card">
-  本页仅作为 <code>/frame</code> 的 iframe 子 frame：<code>RangeFrame.where()</code> → <code id="child-where">…</code>，
-  <code>RangeFrame.childOnly()</code> → <code id="child-only">…</code>。
-</p>
-{% endblock %}
-{% block scripts %}
-<script src="{{ url_for('static', filename='js/frame-child.js') }}"></script>
-<script src="{{ url_for('static', filename='js/frame-child-ui.js') }}"></script>
-{% endblock %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iframe 子页 · chromeJSRPC 测试靶场</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="child-body">
+  <main class="child-card">
+    <div class="child-head">
+      <span><span class="chip neutral">iframe 子页</span> <span class="route">/frame-child</span></span>
+      <span class="chip path">RangeFrame</span>
+    </div>
+    <div class="kv-row">
+      <span class="kv-key">RangeFrame.where()</span>
+      <code id="child-where" class="kv-value">…</code>
+    </div>
+    <div class="kv-row">
+      <span class="kv-key">RangeFrame.childOnly()</span>
+      <code id="child-only" class="kv-value">…</code>
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='js/frame-child.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/frame-child-ui.js') }}"></script>
+</body>
+</html>

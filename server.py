@@ -96,6 +96,10 @@ def create_app() -> Flask:
     def api_health():
         return jsonify({"status": "ok", "service": "chromeJSRPC-range"})
 
+    @app.get("/favicon.ico")
+    def favicon():
+        return "", 204
+
     @app.post("/api/login")
     def api_login():
         payload = _json_object()
