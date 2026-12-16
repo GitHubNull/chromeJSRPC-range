@@ -7,7 +7,9 @@ import threading
 import urllib.parse
 from typing import Any
 
-from flask import Flask, jsonify, render_template, request, session
+from flask import Flask, abort, jsonify, render_template, request, session
+
+from levels import CHAPTERS, TOTAL_LEVELS, get_level
 
 ACCOUNTS = {"demo": "range-pass"}
 VAULT_ACCOUNTS = {"vault-user": "Vault#2026"}
@@ -92,6 +94,10 @@ def create_app() -> Flask:
     app.secret_key = "chrome-jsrpc-range-session-secret"
     app.json.ensure_ascii = False
 
+    @app.context_processor
+    def _inject_globals():
+        return {"total_levels": TOTAL_LEVELS}
+
     @app.after_request
     def _headers(response):
         response.headers["Cache-Control"] = "no-store"
@@ -101,7 +107,28 @@ def create_app() -> Flask:
 
     @app.get("/")
     def index():
-        return render_template("index.html")
+        return render_template("index.html", chapters=CHAPTERS, total_levels=TOTAL_LEVELS)
+
+    @app.get("/lab/<int:number>")
+    def lab_page(number: int):
+        level = get_level(number)
+        if level is None:
+            abort(404)
+        prev_level = get_level(number - 1) if number > 1 else None
+        next_level = get_level(number + 1) if number < TOTAL_LEVELS else None
+        return render_template(
+            "lab.html",
+            level=level,
+            prev_level=prev_level,
+            next_level=next_level,
+            total_levels=TOTAL_LEVELS,
+        )
+
+    @app.errorhandler(404)
+    def not_found(_error):
+        if request.path.startswith("/api/"):
+            return jsonify({"ok": False, "error": {"code": "NOT_FOUND", "message": "not found"}}), 404
+        return render_template("notfound.html"), 404
 
     @app.get("/login")
     def login_page():

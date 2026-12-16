@@ -1,169 +1,113 @@
 {% extends "base.html" %}
-{% block title %}目录 · chromeJSRPC 测试靶场{% endblock %}
+{% block title %}关卡地图 · chromeJSRPC 分级靶场{% endblock %}
 {% block content %}
 <section class="hero">
   <div class="hero-copy">
-    <span class="eyebrow light">TEST RANGE · chromeJSRPC</span>
-    <h2>远程函数调用靶场<br>自带 Flask 后端</h2>
+    <span class="eyebrow light">GRADED LAB · {{ total_levels }} LEVELS</span>
+    <h2>从第一声问候，<br>到闭包里的 RSA。</h2>
     <p>
-      页面暴露可按 <code>path</code> / <code>expression</code> 远程调用的 JS 函数，
-      并演示加密登录、签名下单、会话 Cookie 与后端记录等真实交互；
-      用于验证 chromeJSRPC 的调用链、错误映射与边界行为。
+      一条由浅入深的 chromeJSRPC 闯关路线：先学会连接扩展、注册最简单的页面函数，
+      再逐关揭开 expression、批量与错误、序列化、CSP、后端会话、多标签页、iframe，
+      最后走进真实站点里藏在组件闭包中的 RSA 加密函数。
     </p>
     <div class="hero-meta">
       <span class="status-pill">后端状态 <code id="server-status">检查中…</code></span>
-      <span class="hero-stat"><b>7</b> 场景页面</span>
-      <span class="hero-stat"><b>17</b> 可注册函数</span>
-      <span class="hero-stat"><b>9</b> 后端接口</span>
+      <span class="hero-stat"><b>{{ total_levels }}</b> 个关卡</span>
+      <span class="hero-stat"><b>{{ chapters|length }}</b> 个章节</span>
+      <span class="hero-stat"><b>17</b> 个可注册函数</span>
     </div>
   </div>
-  <div class="hero-art">
-    <div class="flow">
-      <div class="flow-item"><span>Python SDK</span><small>HTTP /api/v1/call</small></div>
-      <div class="flow-item"><span>Rust relay</span><small>WebSocket</small></div>
-      <div class="flow-item"><span>Chrome 扩展</span><small>MAIN world 注入</small></div>
-      <div class="flow-item"><span>页面函数</span><small>fetch /api/*</small></div>
-      <div class="flow-item accent"><span>Flask 后端</span><small>session · 记录</small></div>
+  <aside class="progress-panel" id="progress">
+    <div class="progress-title">YOUR PROGRESS</div>
+    <div class="progress-big"><span data-progress-summary>已完成 0 / {{ total_levels }}</span></div>
+    <div class="progress-track"><div class="progress-fill" data-progress-bar></div></div>
+    <p class="progress-note">进展只记在本机浏览器里；换设备或清除站点数据会重置。每关完成后可以手动标记通关。</p>
+    <button type="button" class="btn btn-ghost-light btn-sm" data-progress-reset>重置进度</button>
+  </aside>
+</section>
+
+<section class="section" id="levels">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">LEARNING PATH</span>
+      <h3>关卡地图</h3>
     </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="section-head">
-    <h3>场景页面</h3>
-    <p>每个页面聚焦一类可验证的能力，函数既可在控制台「试跑」，也可经 relay 由 SDK 调用。</p>
-  </div>
-  <div class="card-grid">
-    <a class="scenario-card" href="/login">
-      <div class="scenario-top"><span class="scenario-icon">01</span><span class="chip path">path</span><span class="chip expr">expression</span></div>
-      <h4>登录页</h4>
-      <p>表单加密密码后 POST <code>/api/login</code>；暴露 AppCrypto、AppAuth 会话交互与 RangeValues。</p>
-      <span class="route">/login</span>
-    </a>
-    <a class="scenario-card" href="/checkout">
-      <div class="scenario-top"><span class="scenario-icon">02</span><span class="chip path">path</span><span class="chip post">POST</span></div>
-      <h4>下单页</h4>
-      <p>CheckoutCrypto.submitOrder 在页面内计算签名并 POST <code>/api/orders</code>，由后端校验记录。</p>
-      <span class="route">/checkout</span>
-    </a>
-    <a class="scenario-card" href="/strict">
-      <div class="scenario-top"><span class="scenario-icon">03</span><span class="chip csp">严格 CSP</span></div>
-      <h4>严格 CSP 页</h4>
-      <p>响应头无 <code>unsafe-eval</code>：path 模式可用，expression 模式返回 INVALID_CODE。</p>
-      <span class="route">/strict</span>
-    </a>
-    <a class="scenario-card" href="/frame">
-      <div class="scenario-top"><span class="scenario-icon">04</span><span class="chip neutral">iframe</span></div>
-      <h4>iframe 限制页</h4>
-      <p>顶层 RangeFrame.where() 可用；子页独有的 childOnly 在顶层不可见。</p>
-      <span class="route">/frame</span>
-    </a>
-    <a class="scenario-card" href="/tabs-active?slot=red">
-      <div class="scenario-top"><span class="scenario-icon">05</span><span class="chip neutral">tabs</span></div>
-      <h4>标签页识别 · 活动优先</h4>
-      <p>RangeTabs.identify() 返回 tab:&lt;slot&gt;；验证活动标签页优先与 tab_id 覆盖。</p>
-      <span class="route">/tabs-active</span>
-    </a>
-    <a class="scenario-card" href="/tabs-order?slot=green">
-      <div class="scenario-top"><span class="scenario-icon">06</span><span class="chip neutral">tabs</span></div>
-      <h4>标签页识别 · 最近访问</h4>
-      <p>同一脚本、不同 URL 前缀；验证非活动标签页按 lastAccessed 选择。</p>
-      <span class="route">/tabs-order</span>
-    </a>
-    <a class="scenario-card" href="/vault">
-      <div class="scenario-top"><span class="scenario-icon">07</span><span class="chip advanced">进阶</span><span class="chip csp">闭包 RSA</span></div>
-      <h4>闭包 RSA 登录</h4>
-      <p>rsaPassword 藏在组件闭包里、不在 window 上；需断点挂载 this 或经 DOM 调试句柄接入，2048 位 RSA 加密后由 Flask 私钥解密校验。</p>
-      <span class="route">/vault</span>
-    </a>
-  </div>
-</section>
-
-<section class="section">
-  <div class="section-head">
-    <h3>暴露的页面函数</h3>
-    <p>URL 模式不写端口（Chrome match pattern 匹配时忽略端口）。固定账户：<code>demo</code> / <code>range-pass</code>。</p>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>建议注册名</th><th>方式</th><th>目标（路径 / 表达式）</th><th>URL 模式</th><th>预期 / 说明</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>rangeEncrypt</code></td><td><span class="chip path">path</span></td><td><code>AppCrypto.encrypt</code></td><td><code>http://127.0.0.1/login*</code></td><td><code>enc:</code> + 确定性编码；依赖 <code>this.prefix</code></td></tr>
-        <tr><td><code>rangeEncryptAsync</code></td><td><span class="chip expr">expression</span></td><td><code>async (data) =&gt; window.AppCrypto.encodeAsync(data)</code></td><td><code>http://127.0.0.1/login*</code></td><td><code>async:</code> + Base64(UTF-8)；延迟 5ms 后返回</td></tr>
-        <tr><td><code>rangeCheckedDiv</code></td><td><span class="chip path">path</span></td><td><code>AppCrypto.checkedDiv</code></td><td><code>http://127.0.0.1/login*</code></td><td>x=0 抛 <code>zero not allowed</code>（批量失败隔离）</td></tr>
-        <tr><td><code>rangeRejectAsync</code></td><td><span class="chip path">path</span></td><td><code>AppCrypto.rejectAsync</code></td><td><code>http://127.0.0.1/login*</code></td><td>Promise reject → <code>PAGE_ERROR</code></td></tr>
-        <tr><td><code>rangeDelay</code></td><td><span class="chip path">path</span></td><td><code>AppCrypto.delay</code></td><td><code>http://127.0.0.1/login*</code></td><td>延迟后返回 value；配小 <code>timeout_ms</code> 验证 <code>TIMEOUT</code></td></tr>
-        <tr><td><code>rangeSerialize</code></td><td><span class="chip path">path</span></td><td><code>RangeValues.serialize</code></td><td><code>http://127.0.0.1/login*</code></td><td>undefined / BigInt / 循环引用等序列化边界</td></tr>
-        <tr><td><code>authLogin</code></td><td><span class="chip path">path</span></td><td><code>AppAuth.login</code></td><td><code>http://127.0.0.1/login*</code></td><td>后端交互：加密密码 POST <code>/api/login</code>，成功设置会话</td></tr>
-        <tr><td><code>authMe</code></td><td><span class="chip path">path</span></td><td><code>AppAuth.me</code></td><td><code>http://127.0.0.1/login*</code></td><td>后端交互：GET <code>/api/me</code> 返回当前会话用户</td></tr>
-        <tr><td><code>checkoutSubmit</code></td><td><span class="chip path">path</span></td><td><code>CheckoutCrypto.submitOrder</code></td><td><code>http://127.0.0.1/checkout*</code></td><td>后端交互：签名订单 POST <code>/api/orders</code></td></tr>
-        <tr><td><code>strictTag</code></td><td><span class="chip path">path</span></td><td><code>StrictCrypto.tag</code></td><td><code>http://127.0.0.1/strict</code></td><td>严格 CSP 下 path 可用</td></tr>
-        <tr><td><code>strictExpr</code></td><td><span class="chip expr">expression</span></td><td><code>(a, b) =&gt; a + b</code></td><td><code>http://127.0.0.1/strict</code></td><td>严格 CSP 下 expression 返回 <code>INVALID_CODE</code></td></tr>
-        <tr><td><code>frameWhere</code></td><td><span class="chip path">path</span></td><td><code>RangeFrame.where</code></td><td><code>http://127.0.0.1/frame</code></td><td>返回 <code>top</code></td></tr>
-        <tr><td><code>frameChildOnly</code></td><td><span class="chip path">path</span></td><td><code>RangeFrame.childOnly</code></td><td><code>http://127.0.0.1/frame</code></td><td>顶层无此函数 → <code>FUNCTION_NOT_FOUND</code></td></tr>
-        <tr><td><code>tabActive</code> / <code>tabOrder</code></td><td><span class="chip path">path</span></td><td><code>RangeTabs.identify</code></td><td><code>http://127.0.0.1/tabs-active*</code> / <code>tabs-order*</code></td><td>返回 <code>tab:&lt;slot&gt;</code></td></tr>
-      </tbody>
-    </table>
+    <p>按顺序一关一关来：每一关只引入一个新概念，前一关学到的技能就是下一关的台阶。</p>
   </div>
 
-  <div class="section-head section-gap">
-    <h3>进阶场景函数（/vault，函数在组件闭包内）</h3>
-    <p>需先在 DevTools 断点暂停时执行 <code>window.__jsrpcTarget = this</code>（或用 <code>document.querySelector('#vault-app').__component</code>），刷新后需重新挂载。</p>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>建议注册名</th><th>方式</th><th>挂载后的路径</th><th>URL 模式</th><th>预期 / 说明</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><code>vaultRsa</code></td><td><span class="chip path">path</span></td><td><code>__jsrpcTarget.rsaPassword</code></td><td><code>http://127.0.0.1/vault*</code></td><td>2048 位 RSAES-PKCS1-v1_5（随机填充），返回 512 位十六进制密文；同输入两次结果不同</td></tr>
-        <tr><td><code>vaultLogin</code></td><td><span class="chip path">path</span></td><td><code>__jsrpcTarget.submitLogin</code></td><td><code>http://127.0.0.1/vault*</code></td><td>闭包内读取表单并 POST <code>/api/vault/login</code>，返回 <code>{status, ...body}</code></td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="section">
-  <div class="section-head">
-    <h3>后端接口</h3>
-    <p>Flask 提供页面与 JSON API；状态仅存内存，供测试与断言使用。</p>
-  </div>
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr><th>接口</th><th>说明</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><span class="chip get">GET</span> <code>/api/health</code></td><td>服务状态</td></tr>
-        <tr><td><span class="chip post">POST</span> <code>/api/login</code></td><td>请求体 <code>{username, cipher}</code>；服务端按同一算法解码并校验密码，成功写入 Flask session Cookie</td></tr>
-        <tr><td><span class="chip post">POST</span> <code>/api/logout</code></td><td>清除 session</td></tr>
-        <tr><td><span class="chip get">GET</span> <code>/api/me</code></td><td>返回当前 session 用户（无则 <code>null</code>）</td></tr>
-        <tr><td><span class="chip post">POST</span> <code>/api/orders</code></td><td>请求体 <code>{orderId, amount, signature}</code>；校验 <code>sig:</code> 签名后记录订单</td></tr>
-        <tr><td><span class="chip post">POST</span> <code>/api/vault/login</code></td><td>请求体 <code>{username, cipher}</code>；服务端用 2048 位 RSA 私钥解密 PKCS#1 v1.5 密文并校验 <code>vault-user / Vault#2026</code>，记录到 <code>vaultLogins</code></td></tr>
-        <tr><td><span class="chip get">GET</span> <code>/api/orders</code></td><td>已通过校验的订单列表</td></tr>
-        <tr><td><span class="chip get">GET</span> <code>/api/records</code></td><td>登录尝试、RSA 登录尝试（<code>vaultLogins</code>）与订单记录</td></tr>
-        <tr><td><span class="chip post">POST</span> <code>/api/reset</code></td><td>清空记录与 session</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="section">
-  <div class="section-head">
-    <h3>确定性算法</h3>
-  </div>
-  <div class="card algorithm-card">
-    <div class="formula">
-      <span class="formula-fn">encode</span>(data, key) =
-      base64( XOR&nbsp;0x5a( encodeURIComponent(String(data)) + "|" + encodeURIComponent(String(key)) ) )
+  {% for chapter in chapters %}
+  <section class="chapter tone-{{ chapter.tone }}" data-chapter="{{ chapter.id }}">
+    <div class="chapter-head">
+      <div class="chapter-index">{{ "%02d"|format(chapter.id) }}</div>
+      <div class="chapter-title">
+        <span class="chapter-kicker">第 {{ chapter.id }} 章</span>
+        <h4>{{ chapter.title }} <small>{{ chapter.subtitle }}</small></h4>
+        <p>{{ chapter.summary }}</p>
+      </div>
+      <div class="chapter-progress"><span data-chapter-progress="{{ chapter.id }}">0 / {{ chapter.levels|length }}</span></div>
     </div>
-    <p class="hint">
-      明文为 ASCII 字符序列（与 Chrome <code>btoa</code> 一致）。示例：
-      <code>AppCrypto.encrypt("hello", "k1")</code> → <code>enc:Mj82NjUmMWs=</code>；
-      固定向量同时写在 <code>test/README.md</code> 与 <code>scripts/e2e/range_expect.py</code>。
-    </p>
+    <div class="level-grid">
+      {% for level in chapter.levels %}
+      <a class="level-card" data-level="{{ level.number }}" href="/lab/{{ '%02d'|format(level.number) }}">
+        <div class="level-top">
+          <span class="level-no">{{ "%02d"|format(level.number) }}</span>
+          <span class="level-stars" aria-label="难度 {{ level.difficulty }} / 5">{% for i in range(1, 6) %}<i class="{% if i <= level.difficulty %}on{% endif %}">★</i>{% endfor %}</span>
+          <span class="level-flag done-flag">已通关</span>
+          <span class="level-flag todo-flag">未开始</span>
+        </div>
+        <h5>{{ level.title }}</h5>
+        <p class="level-sub">{{ level.subtitle }}</p>
+        <div class="level-tags">
+          {% for tag in level.tags %}<span class="mini-tag">{{ tag }}</span>{% endfor %}
+        </div>
+        <div class="level-foot">
+          <span>{{ level.target_label }}</span>
+          <span class="go">进入关卡 →</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</section>
+
+<section class="section" id="sandbox">
+  <div class="section-head">
+    <div>
+      <span class="eyebrow">SANDBOX</span>
+      <h3>自由沙盒</h3>
+    </div>
+    <p>关卡之外的原始场景页依然保留：自由探索页面函数、后端接口与各种边界行为。</p>
+  </div>
+  <div class="sandbox-grid">
+    <a class="sandbox-card tone-jade" href="/login">
+      <b>登录页</b><span>/login</span>
+      <p>AppCrypto、AppAuth 会话与 RangeValues 序列化边界。</p>
+    </a>
+    <a class="sandbox-card tone-rose" href="/checkout">
+      <b>下单页</b><span>/checkout</span>
+      <p>CheckoutCrypto 页面内签名 + 后端订单校验。</p>
+    </a>
+    <a class="sandbox-card tone-amber" href="/strict">
+      <b>严格 CSP 页</b><span>/strict</span>
+      <p>响应头无 unsafe-eval：path 可用，expression 被拒。</p>
+    </a>
+    <a class="sandbox-card tone-plum" href="/frame">
+      <b>iframe 限制页</b><span>/frame</span>
+      <p>只注入主 frame，子页独有函数不可按顶层路径访问。</p>
+    </a>
+    <a class="sandbox-card tone-amber" href="/tabs-active?slot=red">
+      <b>标签页识别 · 活动优先</b><span>/tabs-active</span>
+      <p>验证活动标签页优先与 tab_id 覆盖。</p>
+    </a>
+    <a class="sandbox-card tone-amber" href="/tabs-order?slot=green">
+      <b>标签页识别 · 最近访问</b><span>/tabs-order</span>
+      <p>同一脚本不同前缀，验证 lastAccessed 回退。</p>
+    </a>
+    <a class="sandbox-card tone-plum" href="/vault">
+      <b>闭包 RSA 登录</b><span>/vault</span>
+      <p>组件闭包里的 2048 位 RSA 加密与 Flask 私钥解密。</p>
+    </a>
   </div>
 </section>
 {% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Level {{ "%02d"|format(level.number) }} · {{ level.title }} · chromeJSRPC 分级靶场{% endblock %}
+{% block content %}
+<div class="lab-page tone-{{ level.chapter_tone }}">
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="/">关卡地图</a><span>/</span>
+    <span>第 {{ level.chapter_id }} 章 · {{ level.chapter_title }}</span><span>/</span>
+    <span class="current">Level {{ "%02d"|format(level.number) }}</span>
+  </nav>
+
+  <header class="lab-head">
+    <div class="lab-head-main">
+      <span class="eyebrow">CHAPTER {{ "%02d"|format(level.chapter_id) }} · {{ level.chapter_title }}</span>
+      <h2><span class="lab-num">{{ "%02d"|format(level.number) }}</span>{{ level.title }}</h2>
+      <p class="lab-sub">{{ level.subtitle }}</p>
+      <div class="lab-meta">
+        <span class="difficulty">
+          <span class="stars" aria-hidden="true">{% for i in range(1, 6) %}<i class="{% if i <= level.difficulty %}on{% endif %}">★</i>{% endfor %}</span>
+          难度 {{ level.difficulty }} / 5
+        </span>
+        {% for tag in level.tags %}<span class="mini-tag">{{ tag }}</span>{% endfor %}
+      </div>
+    </div>
+    <div class="lab-head-nav">
+      {% if prev_level %}
+      <a class="lab-nav-btn" href="/lab/{{ '%02d'|format(prev_level.number) }}">← L{{ "%02d"|format(prev_level.number) }} 上一关</a>
+      {% endif %}
+      {% if next_level %}
+      <a class="lab-nav-btn next" href="/lab/{{ '%02d'|format(next_level.number) }}">{{ next_level.title }} →</a>
+      {% else %}
+      <a class="lab-nav-btn next" href="/">回到关卡地图 →</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="lab-layout">
+    <article class="lab-main lab-content">
+      <section class="paper-card">
+        <h3 class="paper-title"><span class="title-mark"></span>任务简报</h3>
+        <div class="rich-text">{{ level.mission|safe }}</div>
+      </section>
+
+      <section class="paper-card">
+        <h3 class="paper-title"><span class="title-mark"></span>你将学会</h3>
+        <ul class="bullet-list">
+          {% for item in level.knowledge %}<li>{{ item|safe }}</li>{% endfor %}
+        </ul>
+      </section>
+
+      <section class="paper-card">
+        <h3 class="paper-title"><span class="title-mark"></span>操作步骤</h3>
+        <ol class="step-list">
+          {% for step in level.steps %}<li>{{ step|safe }}</li>{% endfor %}
+        </ol>
+      </section>
+
+      <section class="paper-card">
+        <h3 class="paper-title"><span class="title-mark"></span>验收标准</h3>
+        <ul class="check-list">
+          {% for item in level.acceptance %}<li>{{ item|safe }}</li>{% endfor %}
+        </ul>
+      </section>
+
+      <details class="reveal">
+        <summary>需要一点提示？</summary>
+        <div class="reveal-body">{{ level.hint|safe }}</div>
+      </details>
+
+      <details class="reveal answer">
+        <summary>参考解法（先自己试过再看）</summary>
+        <div class="reveal-body">{{ level.answer|safe }}</div>
+      </details>
+    </article>
+
+    <aside class="lab-aside">
+      <section class="paper-card side-card">
+        <h3 class="paper-title"><span class="title-mark"></span>本关信息</h3>
+        <div class="side-row">
+          <span>目标页面</span>
+          <a class="side-link" href="{{ level.target }}">{{ level.target_label }} →</a>
+        </div>
+        <div class="side-row">
+          <span>页面函数</span>
+          <div class="side-code">
+            {% for fn in level.functions %}<code>{{ fn }}</code>{% endfor %}
+          </div>
+        </div>
+        <div class="side-row">
+          <span>关卡位置</span>
+          <div>Level {{ "%02d"|format(level.number) }} / {{ total_levels }} · 第 {{ level.chapter_id }} 章</div>
+        </div>
+      </section>
+
+      <section class="paper-card side-card progress-side">
+        <h3 class="paper-title"><span class="title-mark"></span>本关进度</h3>
+        <button type="button" class="btn btn-primary toggle-btn" data-lab-toggle="{{ level.number }}">标记本关已完成</button>
+        <p class="hint">通关状态只保存在本机浏览器，可在关卡地图重置。</p>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/lab.js') }}"></script>
+{% endblock %}

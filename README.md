@@ -15,11 +15,25 @@ uv run python server.py      # 默认 http://127.0.0.1:8787
 
 页面与 API 都在同一进程内，地址默认 `http://127.0.0.1:8787`。健康检查：`curl http://127.0.0.1:8787/api/health`。
 
+## 分级关卡（`/lab/01` – `/lab/15`）
+
+首页 `/` 是「关卡地图」：4 章 15 关由浅入深，面向初学者从入门到深入理解 chromeJSRPC 套件。每关独立页 `/lab/NN` 包含任务简报、知识点、操作步骤、验收标准、折叠提示 / 参考解法、上下关导航与「标记本关完成」按钮。进度保存在浏览器 `localStorage`（键 `jsrpc-range-progress-v1`），首页可一键重置。
+
+| 章节 | 关卡 |
+| --- | --- |
+| 第 1 章 入门篇 | L01 注册第一个函数、L02 SDK 单条调用、L03 批量与顺序、L04 失败隔离与异常、L05 序列化边界 |
+| 第 2 章 进阶篇 | L06 expression 与 Promise、L07 超时语义、L08 严格 CSP、L09 URL 模式与多标签、L10 iframe 边界 |
+| 第 3 章 实战篇 | L11 会话与 Cookie、L12 签名下单、L13 异步客户端 |
+| 第 4 章 挑战篇 | L14 断点挂载闭包、L15 RSA 登录与文件批量实战 |
+
+关卡内容保存在 `levels_ch1.py` … `levels_ch4.py`，由 `levels.py` 汇总，`server.py` 渲染 `templates/lab.html`；前端交互在 `static/js/progress.js`（进度）与 `static/js/lab.js`（代码块复制）。原有场景页保留为「自由沙盒」。
+
 ## 页面
 
 | 页面 | 地址 | 说明 |
 | --- | --- | --- |
-| 目录 | `/` | 导航、函数与 API 目录、注册示例；页面会 fetch `/api/health` 展示后端状态 |
+| 关卡地图（目录） | `/` | 章节与 15 关卡片、本地进度、自由沙盒入口；页面会 fetch `/api/health` 展示后端状态 |
+| 关卡页 | `/lab/01` … `/lab/15` | 每关的简报、知识点、步骤、验收标准、提示 / 参考解法与通关标记；未知编号返回 404 |
 | 登录页 | `/login` | 登录表单调用 `AppAuth.login`（加密后 POST `/api/login`）；暴露 `AppCrypto` 基础函数与 `RangeValues.serialize` |
 | 下单页 | `/checkout` | 下订单表单调用 `CheckoutCrypto.submitOrder`（签名后 POST `/api/orders`），并列出后端已记录订单 |
 | 严格 CSP 页 | `/strict` | 响应头 `Content-Security-Policy` 无 `unsafe-eval`（仅同源外部脚本）；path 可用，expression 报 `INVALID_CODE` |
@@ -140,8 +154,9 @@ def range_encode(data: str, key: str) -> str:
 
 1. 以 `uv run --project test python test/server.py --host 127.0.0.1 --port <free>` 启动本服务并轮询 `/api/health`；
 2. 打开 `/login`、`/checkout`、`/strict`、`/frame`、`/vault`、`/tabs-active?slot=red|blue`、`/tabs-order?slot=green|yellow`，校验各命名空间、`StrictCrypto.evalBlocked === true`、iframe 子 frame 独有 `childOnly`、`/vault` 先无任何全局入口后模拟挂载（`window.__jsrpcTarget = document.querySelector('#vault-app').__component`）、标签页状态（red active、黄页 `lastAccessed` 晚于绿页）；
-3. 通过扩展 UI 创建 17 条注册（全部走弹窗，含 `vaultRsa`/`vaultLogin`），调用 `scripts/e2e/sdk_check.py` 断言同步/异步、批量、失败隔离、序列化、CSP、iframe、超时、标签页、闭包 RSA（512 位十六进制、随机填充）与后端交互；
-4. SDK 验收后直接请求 `GET /api/orders`、`GET /api/records` 并补发一次错误密文的 `/api/vault/login`：核对订单签名、普通登录尝试、RSA 登录成功/失败记录确实到达后端（证明“页面函数 → 后端”与“SDK → relay → 扩展 → 页面”两条链路同时生效）。
+3. 校验分级关卡：`/lab/01`…`/lab/15` 全部 200、`/lab/16` 为 404；关卡地图渲染 15 张关卡卡与 4 个章节；在 `/lab/01` 点击「标记本关完成」后首页进度变为 `已完成 1 / 15`、第 1 章 `1 / 5`、卡片切换已完成态，点击「重置进度」回到 0；关卡页代码块生成复制容器；
+4. 通过扩展 UI 创建 17 条注册（全部走弹窗，含 `vaultRsa`/`vaultLogin`），调用 `scripts/e2e/sdk_check.py` 断言同步/异步、批量、失败隔离、序列化、CSP、iframe、超时、标签页、闭包 RSA（512 位十六进制、随机填充）与后端交互；
+5. SDK 验收后直接请求 `GET /api/orders`、`GET /api/records` 并补发一次错误密文的 `/api/vault/login`：核对订单签名、普通登录尝试、RSA 登录成功/失败记录确实到达后端（证明“页面函数 → 后端”与“SDK → relay → 扩展 → 页面”两条链路同时生效）。
 
 新增/修改靶场函数或接口时，需同步主仓库 `scripts/e2e/sdk_check.py`、`scripts/e2e/range_expect.py`、`scripts/e2e/lib/scenario.mjs` 及相关文档。
 

@@ -3,70 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}chromeJSRPC 测试靶场{% endblock %}</title>
+  <title>{% block title %}chromeJSRPC 分级靶场{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% block head %}{% endblock %}
 </head>
-<body>
-  <div class="shell">
-    <aside class="sidebar">
+<body data-total-levels="{{ total_levels }}">
+  <header class="topbar">
+    <div class="topbar-inner">
       <a class="brand" href="/">
         <span class="brand-mark">JS</span>
         <span class="brand-text">
           <b>chromeJSRPC</b>
-          <small>测试目标靶场</small>
+          <small>分级靶场 · 从入门到实战</small>
         </span>
       </a>
-
-      <nav class="nav">
-        <div class="nav-group">
-          <div class="nav-label">概览</div>
-          <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">
-            <span class="nav-dot"></span>目录与函数
-          </a>
-        </div>
-        <div class="nav-group">
-          <div class="nav-label">场景页面</div>
-          <a class="nav-link {% if request.path == '/login' %}active{% endif %}" href="/login">
-            <span class="nav-dot"></span>登录页
-            <span class="nav-tag">后端</span>
-          </a>
-          <a class="nav-link {% if request.path == '/checkout' %}active{% endif %}" href="/checkout">
-            <span class="nav-dot"></span>下单页
-            <span class="nav-tag">后端</span>
-          </a>
-          <a class="nav-link {% if request.path == '/strict' %}active{% endif %}" href="/strict">
-            <span class="nav-dot"></span>严格 CSP
-          </a>
-          <a class="nav-link {% if request.path == '/frame' %}active{% endif %}" href="/frame">
-            <span class="nav-dot"></span>iframe 限制
-          </a>
-          <a class="nav-link {% if request.path == '/vault' %}active{% endif %}" href="/vault">
-            <span class="nav-dot"></span>RSA 登录
-            <span class="nav-tag">进阶</span>
-          </a>
-        </div>
-        <div class="nav-group">
-          <div class="nav-label">标签页识别</div>
-          <a class="nav-link {% if request.path == '/tabs-active' %}active{% endif %}" href="/tabs-active?slot=red">
-            <span class="nav-dot"></span>活动优先
-          </a>
-          <a class="nav-link {% if request.path == '/tabs-order' %}active{% endif %}" href="/tabs-order?slot=green">
-            <span class="nav-dot"></span>最近访问
-          </a>
-        </div>
+      <nav class="topnav">
+        <a class="topnav-link {% if request.path == '/' %}active{% endif %}" href="/">关卡地图</a>
+        <a class="topnav-link {% if request.path in ['/login', '/checkout', '/strict', '/frame', '/vault', '/tabs-active', '/tabs-order'] %}active{% endif %}" href="/#sandbox">自由沙盒</a>
       </nav>
-
-      <div class="sidebar-foot">
-        <b>chromeJSRPC-range</b><br>
-        Flask 后端 · 页面函数 · 确定性断言
+      <div class="topbar-right">
+        <a class="progress-chip" href="/#progress" title="闯关进度（保存在本机浏览器）">
+          <span class="progress-dot"></span>
+          <span data-progress-summary>已完成 0 / {{ total_levels }}</span>
+        </a>
       </div>
-    </aside>
+    </div>
+  </header>
 
-    <main class="main">
-      {% block content %}{% endblock %}
-    </main>
-  </div>
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>chromeJSRPC-range · Flask 后端 + 页面函数 · 测试专用靶场</span>
+      <span>闯关进度只保存在本机浏览器 localStorage，可随时重置</span>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/progress.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
