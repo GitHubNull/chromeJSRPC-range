@@ -168,7 +168,7 @@ def create_app() -> Flask:
 
     @app.get("/favicon.ico")
     def favicon():
-        return "", 204
+        return app.send_static_file("favicon.svg")
 
     @app.post("/api/login")
     def api_login():

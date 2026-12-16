@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}chromeJSRPC 分级靶场{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% block head %}{% endblock %}
 </head>
@@ -11,7 +12,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/">
-        <span class="brand-mark">JS</span>
+        <img class="brand-mark" src="{{ url_for('static', filename='favicon.svg') }}" alt="" width="40" height="40">
         <span class="brand-text">
           <b>chromeJSRPC</b>
           <small>分级靶场 · 从入门到实战</small>

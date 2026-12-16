@@ -108,18 +108,11 @@ code {
 }
 
 .brand-mark {
+  display: block;
   width: 40px;
   height: 40px;
   flex: 0 0 40px;
   border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-family: var(--serif);
-  font-weight: 700;
-  font-size: 1rem;
-  color: #f3d9a4;
-  background: linear-gradient(145deg, #2c2118, #463322);
-  border: 1px solid rgba(201, 147, 63, 0.45);
   box-shadow: 0 8px 18px -8px rgba(60, 35, 10, 0.5);
 }
 
