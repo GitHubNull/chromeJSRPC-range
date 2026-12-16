@@ -1,3 +1,5 @@
+![chromeJSRPC 分级靶场宣传横幅](assets/readme-banner.png)
+
 # chromeJSRPC-range —— chromeJSRPC 测试目标靶场
 
 chromeJSRPC 的测试靶场：一个自带 **Flask 后端** 的小型多页 Web 应用，页面暴露可按 `path` / `expression` 模式远程调用的 JS 函数，并演示与后端的真实交互（加密登录、签名下单、会话 Cookie、后端记录）。主仓库 `chromeJSRPC` 以 git submodule 将其挂在 `test/` 目录，全链路 E2E（`scripts/e2e/run_e2e.mjs`）直接以它为被测目标页。
