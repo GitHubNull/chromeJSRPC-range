@@ -166,6 +166,10 @@
   color: var(--muted);
 }
 
+.section-gap {
+  margin-top: 26px;
+}
+
 .count-pill {
   padding: 2px 10px;
   border-radius: 999px;
@@ -320,6 +324,12 @@
   color: #b91c1c;
   background: #fef2f2;
   border-color: #fecaca;
+}
+
+.chip.advanced {
+  color: #7c3aed;
+  background: #f5f3ff;
+  border-color: #ddd6fe;
 }
 
 .table-wrap {

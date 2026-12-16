@@ -24,6 +24,7 @@ uv run python server.py      # 默认 http://127.0.0.1:8787
 | 下单页 | `/checkout` | 下订单表单调用 `CheckoutCrypto.submitOrder`（签名后 POST `/api/orders`），并列出后端已记录订单 |
 | 严格 CSP 页 | `/strict` | 响应头 `Content-Security-Policy` 无 `unsafe-eval`（仅同源外部脚本）；path 可用，expression 报 `INVALID_CODE` |
 | iframe 限制页 | `/frame` | 顶层 `RangeFrame.where()`；iframe 子页 `/frame-child` 独有 `RangeFrame.childOnly()` |
+| 闭包 RSA 登录（进阶） | `/vault` | 模拟真实站点：`rsaPassword` 藏在组件闭包、不在 `window` 上；2048 位 RSA 加密后由 Flask 私钥解密校验，需调试挂载后才能注册 |
 | 标签页识别页（active） | `/tabs-active?slot=red` 等 | `RangeTabs.identify()` 返回 `tab:<slot>`；验证活动标签页优先与 `tab_id` 覆盖 |
 | 标签页识别页（order） | `/tabs-order?slot=green` 等 | 同一脚本不同 URL 前缀；验证非活动标签页按 `lastAccessed` 选择 |
 
@@ -50,6 +51,24 @@ URL 模式不写端口（Chrome match pattern 匹配时忽略端口）。固定�
 
 其它函数：`CheckoutCrypto.sign(orderId, amount)`（页面内签名）、`AppAuth.logout()`、`RangeTabs` 仅 `identify()`。`RangeCryptoCore` / `StrictCrypto.evalBlocked` 为页面助手，不用于远程注册。
 
+### 进阶场景：`/vault`（闭包内的 2048 位 RSA 加密）
+
+页面模拟真实登录站点的“组件方法闭包”：`static/js/vault.js` 的 IIFE 内定义组件对象，`rsaPassword(plaintext)`、`getLoginData()`、`getLoginId()`、`submitLogin()` 都只挂在组件实例上，**不暴露到 `window`**；直接按 path 注册会得到 `FUNCTION_NOT_FOUND`。固定账户：`vault-user` / `Vault#2026`。
+
+两种接入方式（任选，刷新页面后需重新挂载）：
+
+1. **断点挂 this（推荐，贴近真实站点）**：DevTools → Sources 在 `vault.js` 的 `getLoginData` 中 `var e = this.rsaPassword(...)` 行下断点 → 点击页面登录按钮暂停 → 在暂停 Console 执行 `window.__jsrpcTarget = this;` → 恢复运行。
+2. **DOM 调试句柄**（类似 Vue 的 `__vue__`）：Console 执行 `window.__jsrpcTarget = document.querySelector('#vault-app').__component;`。
+
+之后在扩展控制台注册（URL 模式 `http://127.0.0.1/vault*`）：
+
+| 建议注册名 | 方式 | 页面函数路径 | 预期 / 说明 |
+| --- | --- | --- | --- |
+| `vaultRsa` | path | `__jsrpcTarget.rsaPassword` | 输入明文密码，返回 **512 位十六进制**密文；2048 位 RSAES-PKCS1-v1_5、随机填充，同输入两次密文不同 |
+| `vaultLogin` | path | `__jsrpcTarget.submitLogin` | 无参数；读表单（默认 `vault-user` / `Vault#2026`）→ `getLoginData()` → POST `/api/vault/login`，返回 `{status, ...body}`；成功 `{status:200, ok:true, user:"vault-user"}` |
+
+算法：页面 JS 用 `BigInt` 做模幂（`e=65537`）、`crypto.getRandomValues` 生成非零 PS 的 PKCS#1 v1.5 type-2 填充、`TextEncoder` 编码 UTF-8 明文；Flask 用内置私钥 `pow(c, d, n)` 解密并校验填充与账户。密钥为**测试专用**，切勿复用。密文随机，不做固定向量断言，改为断言长度/字符集与后端解密结果。
+
 ### 序列化边界（`RangeValues.serialize(kind)`）
 
 | kind | 页面返回值 | 经 chromeJSRPC 回传 |
@@ -69,8 +88,9 @@ URL 模式不写端口（Chrome match pattern 匹配时忽略端口）。固定�
 | `POST /api/logout` | 清除 session → `200 {"ok":true}` |
 | `GET /api/me` | `200 {"ok":true,"user":"demo"\|null}` |
 | `POST /api/orders` | `{orderId, amount, signature}`；校验 `signature == "sig:" + encode(orderId + ":" + amount, "order")`；成功记录并返回 `200 {"ok":true,"orderId":...,"signature":...}`；签名不符 `400 {"ok":false,"error":{"code":"BAD_SIGNATURE",...}}`；`amount` 须为整数或字符串 |
+| `POST /api/vault/login` | `{username, cipher}`；`cipher` 须为 512 位十六进制 RSA 密文；服务端私钥解密 PKCS#1 v1.5 后校验 `vault-user / Vault#2026`；成功设置会话并返回 `200 {"ok":true,"user":"vault-user"}`，失败/非法密文 `401 {"ok":false,"error":{"code":"BAD_CREDENTIALS",...}}`；字段缺失 `400 BAD_REQUEST` |
 | `GET /api/orders` | `200 {"ok":true,"orders":[{orderId,amount,signature}...]}` |
-| `GET /api/records` | `200 {"ok":true,"logins":[{username,ok}...],"orders":[...]}` |
+| `GET /api/records` | `200 {"ok":true,"logins":[{username,ok}...],"vaultLogins":[{username,ok}...],"orders":[...]}` |
 | `POST /api/reset` | 清空内存记录与 session（手动测试便捷入口） |
 
 状态仅存于内存（进程重启即清空）；CSP 只对 `/strict` 以响应头下发：`default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'`。
@@ -119,9 +139,9 @@ def range_encode(data: str, key: str) -> str:
 主仓库 `scripts/e2e/run_e2e.mjs` 会：
 
 1. 以 `uv run --project test python test/server.py --host 127.0.0.1 --port <free>` 启动本服务并轮询 `/api/health`；
-2. 打开 `/login`、`/checkout`、`/strict`、`/frame`、`/tabs-active?slot=red|blue`、`/tabs-order?slot=green|yellow`，校验各命名空间、`StrictCrypto.evalBlocked === true`、iframe 子 frame 独有 `childOnly`、标签页状态（red active、黄页 `lastAccessed` 晚于绿页）；
-3. 通过扩展 UI 创建上表 15 条注册（全部走弹窗），调用 `scripts/e2e/sdk_check.py` 断言同步/异步、批量、失败隔离、序列化、CSP、iframe、超时、标签页与后端交互；
-4. SDK 验收后直接请求 `GET /api/orders` 与 `GET /api/records`，核对订单与登录尝试确实到达后端（证明“页面函数 → 后端”与“SDK → relay → 扩展 → 页面”两条链路同时生效）。
+2. 打开 `/login`、`/checkout`、`/strict`、`/frame`、`/vault`、`/tabs-active?slot=red|blue`、`/tabs-order?slot=green|yellow`，校验各命名空间、`StrictCrypto.evalBlocked === true`、iframe 子 frame 独有 `childOnly`、`/vault` 先无任何全局入口后模拟挂载（`window.__jsrpcTarget = document.querySelector('#vault-app').__component`）、标签页状态（red active、黄页 `lastAccessed` 晚于绿页）；
+3. 通过扩展 UI 创建 17 条注册（全部走弹窗，含 `vaultRsa`/`vaultLogin`），调用 `scripts/e2e/sdk_check.py` 断言同步/异步、批量、失败隔离、序列化、CSP、iframe、超时、标签页、闭包 RSA（512 位十六进制、随机填充）与后端交互；
+4. SDK 验收后直接请求 `GET /api/orders`、`GET /api/records` 并补发一次错误密文的 `/api/vault/login`：核对订单签名、普通登录尝试、RSA 登录成功/失败记录确实到达后端（证明“页面函数 → 后端”与“SDK → relay → 扩展 → 页面”两条链路同时生效）。
 
 新增/修改靶场函数或接口时，需同步主仓库 `scripts/e2e/sdk_check.py`、`scripts/e2e/range_expect.py`、`scripts/e2e/lib/scenario.mjs` 及相关文档。
 
@@ -129,6 +149,7 @@ def range_encode(data: str, key: str) -> str:
 
 - 严格 CSP 页仅用于验证表达式的 `INVALID_CODE`；`path` 模式不受 CSP 影响。
 - chromeJSRPC 扩展只向主 frame 注入执行器，iframe 子页函数不能直接按顶层路径访问（`frame-child` 场景固化此限制）。
+- `/vault` 的 `rsaPassword` 等函数在组件闭包内，页面本身不向 `window` 暴露；刷新或跳转后手动挂载的 `window.__jsrpcTarget` 会失效，需要重新挂载；密钥为测试专用。
 - `AppCrypto.delay` 超时后返回 `TIMEOUT`，但页面内的定时等待仍会继续到结束（不阻塞后续调用）。
 - 后端状态（session、订单、登录尝试）存于内存，仅用于测试；`uv run python server.py` 为 Flask 开发服务器，不要用于生产或对外暴露。
 - 金额参数仅支持整数或字符串（保证 JS `String(amount)` 与 Python 复算一致）；传入浮点数会被 `400 BAD_REQUEST` 拒绝。

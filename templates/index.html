@@ -12,9 +12,9 @@
     </p>
     <div class="hero-meta">
       <span class="status-pill">后端状态 <code id="server-status">检查中…</code></span>
-      <span class="hero-stat"><b>6</b> 场景页面</span>
-      <span class="hero-stat"><b>15</b> 可注册函数</span>
-      <span class="hero-stat"><b>8</b> 后端接口</span>
+      <span class="hero-stat"><b>7</b> 场景页面</span>
+      <span class="hero-stat"><b>17</b> 可注册函数</span>
+      <span class="hero-stat"><b>9</b> 后端接口</span>
     </div>
   </div>
   <div class="hero-art">
@@ -70,6 +70,12 @@
       <p>同一脚本、不同 URL 前缀；验证非活动标签页按 lastAccessed 选择。</p>
       <span class="route">/tabs-order</span>
     </a>
+    <a class="scenario-card" href="/vault">
+      <div class="scenario-top"><span class="scenario-icon">07</span><span class="chip advanced">进阶</span><span class="chip csp">闭包 RSA</span></div>
+      <h4>闭包 RSA 登录</h4>
+      <p>rsaPassword 藏在组件闭包里、不在 window 上；需断点挂载 this 或经 DOM 调试句柄接入，2048 位 RSA 加密后由 Flask 私钥解密校验。</p>
+      <span class="route">/vault</span>
+    </a>
   </div>
 </section>
 
@@ -101,6 +107,22 @@
       </tbody>
     </table>
   </div>
+
+  <div class="section-head section-gap">
+    <h3>进阶场景函数（/vault，函数在组件闭包内）</h3>
+    <p>需先在 DevTools 断点暂停时执行 <code>window.__jsrpcTarget = this</code>（或用 <code>document.querySelector('#vault-app').__component</code>），刷新后需重新挂载。</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>建议注册名</th><th>方式</th><th>挂载后的路径</th><th>URL 模式</th><th>预期 / 说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>vaultRsa</code></td><td><span class="chip path">path</span></td><td><code>__jsrpcTarget.rsaPassword</code></td><td><code>http://127.0.0.1/vault*</code></td><td>2048 位 RSAES-PKCS1-v1_5（随机填充），返回 512 位十六进制密文；同输入两次结果不同</td></tr>
+        <tr><td><code>vaultLogin</code></td><td><span class="chip path">path</span></td><td><code>__jsrpcTarget.submitLogin</code></td><td><code>http://127.0.0.1/vault*</code></td><td>闭包内读取表单并 POST <code>/api/vault/login</code>，返回 <code>{status, ...body}</code></td></tr>
+      </tbody>
+    </table>
+  </div>
 </section>
 
 <section class="section">
@@ -119,8 +141,9 @@
         <tr><td><span class="chip post">POST</span> <code>/api/logout</code></td><td>清除 session</td></tr>
         <tr><td><span class="chip get">GET</span> <code>/api/me</code></td><td>返回当前 session 用户（无则 <code>null</code>）</td></tr>
         <tr><td><span class="chip post">POST</span> <code>/api/orders</code></td><td>请求体 <code>{orderId, amount, signature}</code>；校验 <code>sig:</code> 签名后记录订单</td></tr>
+        <tr><td><span class="chip post">POST</span> <code>/api/vault/login</code></td><td>请求体 <code>{username, cipher}</code>；服务端用 2048 位 RSA 私钥解密 PKCS#1 v1.5 密文并校验 <code>vault-user / Vault#2026</code>，记录到 <code>vaultLogins</code></td></tr>
         <tr><td><span class="chip get">GET</span> <code>/api/orders</code></td><td>已通过校验的订单列表</td></tr>
-        <tr><td><span class="chip get">GET</span> <code>/api/records</code></td><td>登录尝试与订单记录</td></tr>
+        <tr><td><span class="chip get">GET</span> <code>/api/records</code></td><td>登录尝试、RSA 登录尝试（<code>vaultLogins</code>）与订单记录</td></tr>
         <tr><td><span class="chip post">POST</span> <code>/api/reset</code></td><td>清空记录与 session</td></tr>
       </tbody>
     </table>

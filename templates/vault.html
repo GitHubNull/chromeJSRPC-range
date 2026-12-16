@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}进阶场景 · RSA 登录 · chromeJSRPC 测试靶场{% endblock %}
+{% block content %}
+<section class="page-head">
+  <span class="eyebrow">进阶场景 · 闭包 RSA 登录</span>
+  <h2>藏在组件闭包里的 2048 位 RSA 加密</h2>
+  <p>
+    本页模拟真实站点的登录加密：<code>rsaPassword(plaintext)</code> 位于组件闭包中，<strong>不是 window 全局函数</strong>，
+    直接按 path 注册找不到；需要先用 DevTools 断点在暂停的 Console 里把组件实例挂到 window
+    （<code>window.__jsrpcTarget = this</code>），或通过 DOM 调试句柄
+    <code>document.querySelector('#vault-app').__component</code> 接入后再注册。
+    固定账户：<code>vault-user</code> / <code>Vault#2026</code>。
+  </p>
+</section>
+
+<div class="form-grid">
+  <div id="vault-app" class="card">
+    <h3 class="card-title"><span class="title-mark"></span>RSA 登录表单（闭包组件）</h3>
+    <form id="vault-login-form">
+      <label class="field">
+        <span>用户名</span>
+        <input id="vault-username" name="username" value="vault-user" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input id="vault-password" name="password" type="password" value="Vault#2026" autocomplete="off">
+      </label>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">登录（闭包 RSA 加密 + 后端校验）</button>
+      </div>
+    </form>
+  </div>
+
+  <section class="card">
+    <h3 class="card-title"><span class="title-mark"></span>执行结果 <span class="chip neutral">JSON</span></h3>
+    <pre id="vault-result" class="result-box"></pre>
+    <p class="hint">页面内 <code>getLoginData()</code> 会调用 <code>this.rsaPassword(this.passwordNode.value())</code>，再把密文提交给 <code>/api/vault/login</code>。</p>
+  </section>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <h3>如何注册（挑战步骤）</h3>
+    <span class="chip advanced">进阶</span>
+  </div>
+  <div class="card">
+    <ol class="step-list">
+      <li>打开 DevTools → Sources，在 <code>vault.js</code> 的 <code>getLoginData</code> 里给 <code>var e = this.rsaPassword(...)</code> 那一行下断点，点击页面登录按钮让页面暂停。</li>
+      <li>在暂停的 Console 中执行 <code>window.__jsrpcTarget = this;</code>（此时 <code>this</code> 是组件实例）；也可以直接执行 <code>window.__jsrpcTarget = document.querySelector('#vault-app').__component;</code>。</li>
+      <li>扩展控制台「函数注册」→ 新增：函数名称 <code>vaultRsa</code>，URL 模式 <code>http://127.0.0.1/vault*</code>，调用方式「全局函数路径」，路径 <code>__jsrpcTarget.rsaPassword</code>；试跑参数 <code>["Vault#2026"]</code>，应得到 512 位十六进制密文。</li>
+      <li>还可注册 <code>__jsrpcTarget.submitLogin</code>（无参数）：它读取表单并 POST <code>/api/vault/login</code>，由 Flask 后端用私钥解密校验。</li>
+      <li>刷新或跳转页面后挂载的 <code>window.__jsrpcTarget</code> 会丢失，需要重新挂载。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h3>组件内函数（不在 window 上）</h3>
+    <span class="count-pill">4 个</span>
+  </div>
+  <div class="fn-grid">
+    <div class="fn-card">
+      <div class="fn-name">rsaPassword(plaintext) <span class="chip advanced">闭包</span></div>
+      <p class="fn-desc">2048 位 RSAES-PKCS1-v1_5 加密（随机填充），返回 512 位十六进制密文；同样明文两次结果不同。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">getLoginData() <span class="chip advanced">闭包</span></div>
+      <p class="fn-desc">读取表单并返回 <code>{loginId, password2, keepLogin}</code>，其中 <code>password2 = rsaPassword(密码)</code>。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">getLoginId() <span class="chip advanced">闭包</span></div>
+      <p class="fn-desc">返回用户名输入框的值。</p>
+    </div>
+    <div class="fn-card">
+      <div class="fn-name">submitLogin() <span class="chip advanced">闭包</span></div>
+      <p class="fn-desc">调用 <code>getLoginData()</code> 后 POST <code>/api/vault/login</code>，返回 <code>{status, ...body}</code>。</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vault.js') }}"></script>
+{% endblock %}
