@@ -22,7 +22,7 @@ CHAPTER = {
             ],
             "steps": [
                 "打开 <a href=\"/login\">/login</a>，注册 <code>authLogin</code>（path <code>AppAuth.login</code>）与 <code>authMe</code>（path <code>AppAuth.me</code>），模式均为 <code>http://127.0.0.1/login*</code>。",
-                """运行示例：<pre>from chrome_jsrpc import JsrpcClient
+                """运行示例：<pre data-lang="python">from chrome_jsrpc import JsrpcClient
 
 with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
     print(client.call(\"authMe\"))
@@ -38,7 +38,7 @@ with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
                 "<code>/api/records</code> 的 <code>logins</code> 里出现 demo 成功与失败各一条。",
             ],
             "hint": """<p>固定账户：<code>demo</code> / <code>range-pass</code>。登录页的「登录」按钮也会调用同一个 <code>AppAuth.login</code>，可在页面上直接对照结果。</p>""",
-            "answer": """<pre>assert client.call("authMe") == {"status": 200, "ok": True, "user": None}
+            "answer": """<pre data-lang="python">assert client.call("authMe") == {"status": 200, "ok": True, "user": None}
 assert client.call("authLogin", "demo", "range-pass") == {"status": 200, "ok": True, "user": "demo"}
 assert client.call("authMe") == {"status": 200, "ok": True, "user": "demo"}
 bad = client.call("authLogin", "demo", "wrong")
@@ -70,7 +70,7 @@ assert bad["status"] == 401 and bad["error"]["code"] == "BAD_CREDENTIALS"</pre>"
                 "能说明为什么金额参数只接受整数或字符串（跨语言复算一致性）。",
             ],
             "hint": """<p>签名公式与 <code>AppCrypto.encrypt</code> 共用同一个确定性编码函数；可以在 <code>scripts/e2e/range_expect.py</code> 用 <code>expected_order_signature(\"ord-l12\", 3)</code> 复算。</p>""",
-            "answer": """<pre>order = client.call("checkoutSubmit", "ord-l12", 3)
+            "answer": """<pre data-lang="python">order = client.call("checkoutSubmit", "ord-l12", 3)
 assert order == {
     "status": 200,
     "ok": True,
@@ -95,7 +95,7 @@ assert order == {
             ],
             "steps": [
                 "沿用 L01 注册的 <code>rangeEncrypt</code>，保持 <code>/login</code> 标签页打开。",
-                """运行异步示例：<pre>import asyncio
+                """运行异步示例：<pre data-lang="python">import asyncio
 from chrome_jsrpc import AsyncJsrpcClient
 
 async def main():
@@ -116,7 +116,7 @@ asyncio.run(main())</pre>""",
                 "<code>gather</code> 两批结果各含 2 项，与输入顺序一一对应。",
             ],
             "hint": """<p>页面内仍然是顺序执行；异步并发的意义在于调用方可以同时发起多批、等待多个 HTTP 往返。</p>""",
-            "answer": """<pre>import asyncio
+            "answer": """<pre data-lang="python">import asyncio
 from chrome_jsrpc import AsyncJsrpcClient
 
 async def main():

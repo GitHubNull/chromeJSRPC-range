@@ -29,7 +29,7 @@ CHAPTER = {
                 "能说明 path 与 expression 的差异：是否依赖 eval、是否保留 <code>this</code> 绑定、各自适用的页面 CSP。",
             ],
             "hint": """<p>本页没有 CSP 响应头，允许 <code>new Function</code>；到了 L08 的严格 CSP 页，同一个表达式就会被拒绝。</p>""",
-            "answer": """<pre>函数名称：rangeEncryptAsync
+            "answer": """<pre data-lang="conf">函数名称：rangeEncryptAsync
 URL 匹配模式：http://127.0.0.1/login*
 调用方式：JS 函数表达式
 表达式：async (data) => window.AppCrypto.encodeAsync(data)
@@ -53,7 +53,7 @@ URL 匹配模式：http://127.0.0.1/login*
             ],
             "steps": [
                 "注册 <code>rangeDelay</code>：模式 <code>http://127.0.0.1/login*</code>，path <code>AppCrypto.delay</code>。",
-                """运行示例：<pre>from chrome_jsrpc import JsrpcClient, RemoteError
+                """运行示例：<pre data-lang="python">from chrome_jsrpc import JsrpcClient, RemoteError
 
 with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
     try:
@@ -67,7 +67,7 @@ with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
                 "紧接着再调用 <code>rangeEncrypt</code> 仍然成功，页面没有被卡死。",
             ],
             "hint": """<p><code>timeout_ms</code> 是 <code>call</code> 的具名参数：<code>client.call(func, *args, timeout_ms=300)</code>；不传则使用 relay 默认 30s。</p>""",
-            "answer": """<pre>try:
+            "answer": """<pre data-lang="python">try:
     client.call(\"rangeDelay\", 1500, \"late\", timeout_ms=300)
     raise AssertionError(\"expected Timeout\")
 except RemoteError as exc:
@@ -100,12 +100,18 @@ assert client.call(\"rangeEncrypt\", \"after-timeout\", \"k\") == expected_encry
                 "<code>strictExpr(2, 3)</code> 抛 <code>RemoteError</code>，<code>code == \"INVALID_CODE\"</code>、<code>status_code == 422</code>。",
             ],
             "hint": """<p>URL 模式写成 <code>http://127.0.0.1/login*</code> 会选不到 <code>/strict</code> 标签页并报 <code>NO_MATCHING_TAB</code>；两种函数请在 <code>/strict</code> 上都试一次。</p>""",
-            "answer": """<pre># 注册两条
-strictTag  : path       StrictCrypto.tag   http://127.0.0.1/strict
-strictExpr : expression (a, b) => a + b    http://127.0.0.1/strict
+            "answer": """<p>先注册两条（配置）：</p>
+<pre data-lang="conf">函数名称：strictTag
+调用方式：全局函数路径
+页面函数路径：StrictCrypto.tag
+URL 匹配模式：http://127.0.0.1/strict
 
-# 调用
-assert client.call("strictTag", "csp-ok") == "strict:OSkqdzUxJi47PQ=="
+函数名称：strictExpr
+调用方式：JS 函数表达式
+表达式：(a, b) =&gt; a + b
+URL 匹配模式：http://127.0.0.1/strict</pre>
+<p>再调用验证：</p>
+<pre data-lang="python">assert client.call("strictTag", "csp-ok") == "strict:OSkqdzUxJi47PQ=="
 try:
     client.call("strictExpr", 2, 3)
     raise AssertionError("expected INVALID_CODE")
@@ -139,7 +145,7 @@ except RemoteError as exc:
                 "传一个不存在的 <code>tab_id</code> → <code>RemoteError</code>，<code>code == \"TAB_NOT_FOUND\"</code>（404）。",
             ],
             "hint": """<p>把注册模式误写成某个接口域名（例如 <code>http://api.example.com/*</code>）会直接得到 <code>NO_MATCHING_TAB</code>，因为扩展匹配的是标签页 URL。</p>""",
-            "answer": """<pre>assert client.call("tabActive") == "tab:red"
+            "answer": """<pre data-lang="python">assert client.call("tabActive") == "tab:red"
 assert client.call("tabActive", tab_id=blue_tab_id) == "tab:blue"
 assert client.call("tabOrder") == "tab:yellow"
 try:
@@ -173,7 +179,7 @@ except RemoteError as exc:
                 "能说明子 frame 里的 <code>childOnly</code> 虽然真实存在，但为什么顶层路径取不到。",
             ],
             "hint": """<p>在页面 Console 里执行 <code>typeof RangeFrame.childOnly</code>（顶层）与 <code>document.querySelector('iframe').contentWindow.RangeFrame.childOnly</code> 可以对比两边的差异。</p>""",
-            "answer": """<pre>assert client.call("frameWhere") == "top"
+            "answer": """<pre data-lang="python">assert client.call("frameWhere") == "top"
 try:
     client.call("frameChildOnly")
     raise AssertionError("expected FUNCTION_NOT_FOUND")

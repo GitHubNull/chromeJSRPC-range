@@ -30,7 +30,7 @@ CHAPTER = {
                 "注册列表与调用记录里都能看到 <code>rangeEncrypt</code>。",
             ],
             "hint": """<p>先确认顶栏出现「已连接 relay」；URL 模式不写端口，路径直接写 <code>AppCrypto.encrypt</code> 即可。</p>""",
-            "answer": """<pre>函数名称：rangeEncrypt
+            "answer": """<pre data-lang="conf">函数名称：rangeEncrypt
 URL 匹配模式：http://127.0.0.1/login*
 调用方式：全局函数路径
 页面函数路径：AppCrypto.encrypt
@@ -54,7 +54,7 @@ URL 匹配模式：http://127.0.0.1/login*
             ],
             "steps": [
                 "保留 L01 的注册，并确保 <code>/login</code> 标签页仍开着。",
-                """在仓库根目录运行下面的代码（可保存为 <code>tmp/</code> 下脚本后用 <code>uv run --project src/sdk python 脚本.py</code> 执行）：<pre>from chrome_jsrpc import JsrpcClient
+                """在仓库根目录运行下面的代码（可保存为 <code>tmp/</code> 下脚本后用 <code>uv run --project src/sdk python 脚本.py</code> 执行）：<pre data-lang="python">from chrome_jsrpc import JsrpcClient
 
 with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
     print(client.health())
@@ -67,7 +67,7 @@ with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
                 "<code>health().agents ≥ 1</code>，<code>agents()</code> 中能看到 <code>rangeEncrypt</code>。",
             ],
             "hint": """<p>Token 必须与 relay 启动参数一致；也可以用环境变量 <code>JSRPC_URL</code> / <code>JSRPC_TOKEN</code> 替代构造参数。</p>""",
-            "answer": """<pre>health: Health(status='ok', agents=1, version='0.1.0')
+            "answer": """<pre data-lang="text">health: Health(status='ok', agents=1, version='0.1.0')
 ['rangeEncrypt']
 enc:Mj82NjUmMWs=</pre>""",
         },
@@ -88,7 +88,7 @@ enc:Mj82NjUmMWs=</pre>""",
             ],
             "steps": [
                 "沿用 L01 的 <code>rangeEncrypt</code> 注册。",
-                """运行批量调用示例：<pre>from chrome_jsrpc import JsrpcClient
+                """运行批量调用示例：<pre data-lang="python">from chrome_jsrpc import JsrpcClient
 
 pairs = [(f\"item-{i}\", \"key\") for i in range(50)]
 with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
@@ -101,7 +101,7 @@ with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
                 "第 i 项等于页面 <code>AppCrypto.encrypt(f\"item-{i}\", \"key\")</code> 的结果（可用 <code>scripts/e2e/range_expect.py</code> 的 <code>expected_encrypt</code> 复算）。",
             ],
             "hint": """<p>想看批量失败时的逐项结构，下一关 L04 会深入；也可以把 <code>raise_on_error=False</code> 加进 batch 观察 <code>BatchOutcome</code> 列表。</p>""",
-            "answer": """<pre>from chrome_jsrpc import JsrpcClient
+            "answer": """<pre data-lang="python">from chrome_jsrpc import JsrpcClient
 from range_expect import expected_encrypt
 
 pairs = [(f\"item-{i}\", \"key\") for i in range(50)]
@@ -126,7 +126,7 @@ assert values == [expected_encrypt(d, k) for d, k in pairs]</pre>""",
             ],
             "steps": [
                 "注册 <code>rangeCheckedDiv</code>（模式 <code>http://127.0.0.1/login*</code>，path <code>AppCrypto.checkedDiv</code>）与 <code>rangeRejectAsync</code>（同模式，path <code>AppCrypto.rejectAsync</code>）。",
-                """运行示例：<pre>from chrome_jsrpc import BatchError, JsrpcClient, RemoteError
+                """运行示例：<pre data-lang="python">from chrome_jsrpc import BatchError, JsrpcClient, RemoteError
 
 with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
     outcomes = client.batch(\"rangeCheckedDiv\", [[5], [0], [2]], raise_on_error=False)
@@ -148,7 +148,7 @@ with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
                 "<code>rejectAsync</code> 单条调用抛 <code>RemoteError</code>，<code>code == \"PAGE_ERROR\"</code> 且信息含 <code>async-boom</code>。",
             ],
             "hint": """<p>批量里的失败项 <code>o.error</code> 是一个 <code>RemoteError</code>，同样有 <code>.code</code> 与 <code>.message</code>；单条调用则直接抛异常。</p>""",
-            "answer": """<pre>outcomes = client.batch(\"rangeCheckedDiv\", [[5], [0], [2]], raise_on_error=False)
+            "answer": """<pre data-lang="python">outcomes = client.batch(\"rangeCheckedDiv\", [[5], [0], [2]], raise_on_error=False)
 assert [o.ok for o in outcomes] == [True, False, True]
 assert outcomes[0].value == 20 and outcomes[2].value == 50
 assert outcomes[1].error.code == \"PAGE_ERROR\"
@@ -172,7 +172,7 @@ assert \"zero not allowed\" in outcomes[1].error.message</pre>""",
             ],
             "steps": [
                 "注册 <code>rangeSerialize</code>：模式 <code>http://127.0.0.1/login*</code>，path <code>RangeValues.serialize</code>。",
-                """用 SDK 依次调用各个 kind：<pre>from chrome_jsrpc import JsrpcClient, RemoteError
+                """用 SDK 依次调用各个 kind：<pre data-lang="python">from chrome_jsrpc import JsrpcClient, RemoteError
 
 with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
     for kind in [\"undefined\", \"func\", \"symbol\", \"bigint\", \"mixed\", \"unicode\"]:
@@ -188,7 +188,7 @@ with JsrpcClient(\"http://127.0.0.1:8899\", token=\"my-secret\") as client:
                 "<code>circular</code> → <code>RemoteError</code>，<code>code == \"PAGE_SERIALIZATION\"</code>、<code>status_code == 422</code>。",
             ],
             "hint": """<p>这些规则由扩展的页面执行器 <code>pageRunner</code> 的 <code>serializeValue</code> 实现：先替换 BigInt，再 <code>JSON.stringify</code>，抛错则标记为序列化失败。</p>""",
-            "answer": """<pre>mixed = client.call(\"rangeSerialize\", \"mixed\")
+            "answer": """<pre data-lang="python">mixed = client.call(\"rangeSerialize\", \"mixed\")
 assert mixed == {
     \"ok\": True,
     \"big\": \"12345678901234567890\",

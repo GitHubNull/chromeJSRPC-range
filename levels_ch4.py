@@ -33,17 +33,17 @@ CHAPTER = {
                 "能说出为什么暂停 Console 里 <code>this.rsaPassword</code> 是函数，但普通 Console 里 <code>window.rsaPassword</code> 是 <code>undefined</code>。",
             ],
             "hint": """<p>如果不熟悉断点，先在普通 Console 执行 <code>typeof window.rsaPassword</code>（应为 <code>undefined</code>）与 <code>document.querySelector('#vault-app').__component</code> 观察组件对象，再执行挂载。</p>""",
-            "answer": """<pre>// Console（非断点方式）
-window.__jsrpcTarget = document.querySelector('#vault-app').__component;
-
-# 注册
-函数名称：vaultRsa
+            "answer": """<p>方式一（DOM 调试句柄，Console 里执行）：</p>
+<pre data-lang="javascript">window.__jsrpcTarget = document.querySelector('#vault-app').__component;</pre>
+<p>方式二（断点）：在 <code>getLoginData</code> 的 <code>this.rsaPassword(...)</code> 行暂停后执行：</p>
+<pre data-lang="javascript">window.__jsrpcTarget = this;</pre>
+<p>扩展控制台注册（path）：</p>
+<pre data-lang="conf">函数名称：vaultRsa
 URL 匹配模式：http://127.0.0.1/vault*
 调用方式：全局函数路径
-页面函数路径：__jsrpcTarget.rsaPassword
-
-# SDK
-import re
+页面函数路径：__jsrpcTarget.rsaPassword</pre>
+<p>SDK 调用并验证随机填充：</p>
+<pre data-lang="python">import re
 c1 = client.call("vaultRsa", "Vault#2026")
 c2 = client.call("vaultRsa", "Vault#2026")
 assert re.fullmatch(r"[0-9a-f]{512}", c1)
@@ -77,7 +77,7 @@ assert c1 != c2</pre>""",
                 "故意在文件中放一个会让页面函数出错的输入（或制造一次整批级错误如关闭标签页）时，脚本能给出明确错误或 <code>ERROR</code> 行而不破坏其余输出对齐。",
             ],
             "hint": """<p>参考脚本 <code>tmp/try_rsa_file.py</code>（若已删除，按 <code>doc/usage/sdk.md</code> 的示例重建）。字段含义：<code>--func rsaPassword</code> 是注册名，不是页面路径。</p>""",
-            "answer": """<pre># 1) 闭包登录
+            "answer": """<pre data-lang="python"># 1) 闭包登录
 login = client.call("vaultLogin")
 assert login == {"status": 200, "ok": True, "user": "vault-user"}
 

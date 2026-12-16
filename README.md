@@ -26,7 +26,7 @@ uv run python server.py      # 默认 http://127.0.0.1:8787
 | 第 3 章 实战篇 | L11 会话与 Cookie、L12 签名下单、L13 异步客户端 |
 | 第 4 章 挑战篇 | L14 断点挂载闭包、L15 RSA 登录与文件批量实战 |
 
-关卡内容保存在 `levels_ch1.py` … `levels_ch4.py`，由 `levels.py` 汇总，`server.py` 渲染 `templates/lab.html`；前端交互在 `static/js/progress.js`（进度）与 `static/js/lab.js`（代码块复制）。原有场景页保留为「自由沙盒」。
+关卡内容保存在 `levels_ch1.py` … `levels_ch4.py`，由 `levels.py` 汇总，`server.py` 渲染 `templates/lab.html`；前端交互在 `static/js/progress.js`（进度）、`static/js/code-highlight.js`（零依赖语法高亮）与 `static/js/lab.js`（把 `<pre data-lang="…">` 渲染为语言标签 + 行号 + 高亮代码 + 限高滚动区 + 一键复制的代码块，样式见 `static/code.css`）。原有场景页保留为「自由沙盒」。
 
 ## 页面
 
@@ -154,7 +154,7 @@ def range_encode(data: str, key: str) -> str:
 
 1. 以 `uv run --project test python test/server.py --host 127.0.0.1 --port <free>` 启动本服务并轮询 `/api/health`；
 2. 打开 `/login`、`/checkout`、`/strict`、`/frame`、`/vault`、`/tabs-active?slot=red|blue`、`/tabs-order?slot=green|yellow`，校验各命名空间、`StrictCrypto.evalBlocked === true`、iframe 子 frame 独有 `childOnly`、`/vault` 先无任何全局入口后模拟挂载（`window.__jsrpcTarget = document.querySelector('#vault-app').__component`）、标签页状态（red active、黄页 `lastAccessed` 晚于绿页）；
-3. 校验分级关卡：`/lab/01`…`/lab/15` 全部 200、`/lab/16` 为 404；关卡地图渲染 15 张关卡卡与 4 个章节；在 `/lab/01` 点击「标记本关完成」后首页进度变为 `已完成 1 / 15`、第 1 章 `1 / 5`、卡片切换已完成态，点击「重置进度」回到 0；关卡页代码块生成复制容器；
+3. 校验分级关卡：`/lab/01`…`/lab/15` 全部 200、`/lab/16` 为 404；关卡地图渲染 15 张关卡卡与 4 个章节；在 `/lab/01` 点击「标记本关完成」后首页进度变为 `已完成 1 / 15`、第 1 章 `1 / 5`、卡片切换已完成态，点击「重置进度」回到 0；关卡页代码块生成语言标签、行号、语法高亮 token 与复制按钮；
 4. 通过扩展 UI 创建 17 条注册（全部走弹窗，含 `vaultRsa`/`vaultLogin`），调用 `scripts/e2e/sdk_check.py` 断言同步/异步、批量、失败隔离、序列化、CSP、iframe、超时、标签页、闭包 RSA（512 位十六进制、随机填充）与后端交互；
 5. SDK 验收后直接请求 `GET /api/orders`、`GET /api/records` 并补发一次错误密文的 `/api/vault/login`：核对订单签名、普通登录尝试、RSA 登录成功/失败记录确实到达后端（证明“页面函数 → 后端”与“SDK → relay → 扩展 → 页面”两条链路同时生效）。
 

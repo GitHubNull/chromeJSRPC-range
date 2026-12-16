@@ -179,33 +179,6 @@
   margin-bottom: 14px;
 }
 
-.code-wrap {
-  position: relative;
-}
-
-.code-wrap pre {
-  margin: 10px 0 4px;
-  padding-right: 64px;
-}
-
-.copy-btn {
-  position: absolute;
-  right: 10px;
-  top: 18px;
-  padding: 3px 9px;
-  border-radius: 7px;
-  border: 1px solid rgba(240, 220, 185, 0.28);
-  background: rgba(255, 250, 240, 0.08);
-  color: #f1e3cb;
-  font-family: var(--sans);
-  font-size: 0.7rem;
-  cursor: pointer;
-}
-
-.copy-btn:hover {
-  background: rgba(255, 250, 240, 0.18);
-}
-
 .chapter {
   position: relative;
   margin-top: 22px;
