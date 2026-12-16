@@ -66,7 +66,7 @@
 
   window.AppAuth = {
     async login(username, password) {
-      var cipher = window.AppCrypto.encrypt(password, username);
+      var cipher = window.RangeCryptoCore.encode(password, username);
       return postJson('/api/login', { username: username, cipher: cipher });
     },
     async me() {
